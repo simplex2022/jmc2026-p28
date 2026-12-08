@@ -1,0 +1,82 @@
+:root {
+  color: #172b47;
+  background: #f4f6fa;
+  font: 100%/1.75 system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 8vw, 5rem) clamp(1rem, 5vw, 2.5rem);
+}
+
+header {
+  border-block-start: 0.3rem solid #153761;
+  padding-block-start: 1rem;
+}
+
+.event {
+  margin: 0;
+  color: #34547b;
+  font-weight: 700;
+}
+
+h1 {
+  margin: 0.65rem 0 1.75rem;
+  font-size: clamp(1.4rem, 4.5vw, 2.3rem);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+a {
+  color: #154b88;
+  text-underline-offset: 0.18em;
+}
+
+a:focus-visible {
+  outline: 3px solid #855000;
+  outline-offset: 4px;
+}
+
+.panel {
+  margin-block: 1rem;
+  padding: 1.125rem;
+  border: 1px solid #c5d1e0;
+  border-radius: 0.65rem;
+  background: #fff;
+}
+
+.panel p {
+  margin: 0.45rem 0 0;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem;
+  margin-block-start: 1.25rem;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid #7289a7;
+  border-radius: 0.65rem;
+  background: #fff;
+  font-weight: 700;
+}
+
+.action:hover {
+  background: #e7eef8;
+}
