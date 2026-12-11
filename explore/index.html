@@ -1,24 +1,1763 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>クラスタの結果｜Wikipedia編集者はどのように記事をリンクするのか：文書ベクトルの線形変換に基づく有向リンクのモデル化と学習</title>
-  <link rel="stylesheet" href="../style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="じんもんこん2026 ポスター P-28 の補足資料。英語版 Wikipedia の哲学関連記事のリンクから学習した16クラスタ、各クラスタの上位1,000件、リンク先の偏り、記事ごとの一覧、任意の2記事の評価値。">
+<meta name="robots" content="noindex">
+<title>Wikipedia リンクの16クラスタ</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --ink: #172b47;
+  --muted: #5a6c85;
+  --line: #d2dbe9;
+  --accent: #153761;
+  --accent-ink: #ffffff;
+  --tint: #eaf0f8; --chg: #fff1c2;
+  --s-both: #153761;
+  --s-both-ink: #ffffff;
+  --s-fwd: #185aa3;
+  --s-fwd-soft: #7fa9dd;
+  --s-rev: #c0651b;
+  --s-none: #8a97a8;
+  --focus: #185aa3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1724; --surface: #172235; --ink: #e6edf7; --muted: #9fb0c8; --line: #2a3a55;
+    --accent: #9cc0f0; --accent-ink: #0f1724; --tint: #1d2b44; --chg: #3d3415;
+    --s-both: #c9dcf7; --s-both-ink: #0f1724; --s-fwd: #7fb0ff; --s-fwd-soft: #3f6aa6;
+    --s-rev: #f0a35e; --s-none: #7d8ba0; --focus: #7fb0ff;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1724; --surface: #172235; --ink: #e6edf7; --muted: #9fb0c8; --line: #2a3a55;
+  --accent: #9cc0f0; --accent-ink: #0f1724; --tint: #1d2b44; --chg: #3d3415;
+  --s-both: #c9dcf7; --s-both-ink: #0f1724; --s-fwd: #7fb0ff; --s-fwd-soft: #3f6aa6;
+  --s-rev: #f0a35e; --s-none: #7d8ba0; --focus: #7fb0ff;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; overflow-anchor: none; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+  font-size: 16px; line-height: 1.65;
+}
+a { color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+.narrow { max-width: 760px; }
+h2 { font-size: 19px; margin: 0 0 8px; line-height: 1.4; }
+h3 { font-size: 16px; margin: 0 0 6px; }
+h4 { font-size: 14px; margin: 14px 0 6px; color: var(--muted); font-weight: 700; letter-spacing: .02em; }
+p { margin: 0 0 10px; }
+.small { font-size: 13.5px; color: var(--muted); }
+code { font-size: 12px; overflow-wrap: anywhere; }
+
+/* ── ヘッダーとタブ */
+header.top { background: var(--accent); color: var(--accent-ink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) header.top { background: #13233d; color: #e6edf7; } }
+.top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0 4px; }
+.top-bar a { font-size: 13.5px; text-decoration: none; opacity: .9; }
+.top-bar a:hover { text-decoration: underline; }
+.lang { font: inherit; font-size: 13px; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 999px; padding: 2px 12px; min-height: 32px; cursor: pointer; opacity: .95; }
+.title-block { padding: 6px 0 16px; }
+.badge-event { display: block; font-size: 12.5px; opacity: .85; margin-bottom: 4px; }
+h1 { font-size: 20px; line-height: 1.45; margin: 0 0 6px; font-weight: 700; }
+h1 .sub { display: block; font-size: 15px; font-weight: 500; opacity: .92; margin-top: 2px; }
+.authors { font-size: 13px; margin: 0; opacity: .85; }
+nav.tabs { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 1px 0 rgba(0,0,0,.02); }
+.tablist { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.tablist::-webkit-scrollbar { display: none; }
+.tab { flex: none; font: inherit; font-size: 14.5px; font-weight: 600; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px 14px 9px; cursor: pointer; white-space: nowrap; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+main.wrap { padding-top: 20px; padding-bottom: 24px; }
+.panel-intro { margin-bottom: 14px; }
+.panel-intro p { font-size: 14.5px; color: var(--muted); max-width: 760px; }
+
+/* ── 概要 */
+.lead { font-size: 15.5px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.qa { display: grid; gap: 10px; margin: 14px 0; }
+.qa-q { font-weight: 700; font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
+.qa-q .tag { flex: none; font-size: 12.5px; color: var(--accent-ink); background: var(--accent); border-radius: 5px; padding: 0 7px; }
+.qa-a { margin: 6px 0 0; font-size: 15px; font-weight: 700; color: var(--accent); }
+.card ul { margin: 6px 0 0; padding-left: 1.2em; font-size: 14px; }
+.card li { margin-bottom: 3px; }
+.see { font-size: 13.5px; margin: 8px 0 0; }
+.see a { color: var(--accent); font-weight: 600; }
+.features { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 18px 0 8px; }
+.feature { all: unset; box-sizing: border-box; cursor: pointer; display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.feature:hover { border-color: var(--accent); box-shadow: 0 2px 10px rgba(21,55,97,.08); }
+.feature:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.feature .ft { display: block; font-weight: 700; font-size: 15.5px; color: var(--accent); }
+.feature .ft::after { content: " →"; }
+.feature .fd { display: block; font-size: 13.5px; color: var(--muted); margin-top: 4px; line-height: 1.55; }
+.notes ul { margin: 0; padding-left: 1.2em; }
+.notes li { margin-bottom: 8px; font-size: 14px; }
+.cite { font-size: 14px; }
+.about-more { margin-top: 26px; }
+.site-src { margin: 28px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.about-more h2 { font-size: 16px; margin-top: 18px; }
+
+/* ── クラスタ */
+.cl-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+.cl-layout > * { min-width: 0; }
+.sidebar { display: none; }
+.cl-pick { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+select, input[type="search"] { font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-height: 40px; }
+select { flex: 1 1 auto; min-width: 0; }
+input[type="search"] { width: 100%; }
+.grp { margin-bottom: 14px; }
+.grp-h { font-size: 13px; font-weight: 700; color: var(--ink); display: flex; justify-content: space-between; gap: 8px; padding: 0 6px 4px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.grp-h .rec { font-weight: 400; color: var(--muted); white-space: nowrap; }
+.grp-s { font-size: 12.5px; color: var(--muted); margin: 2px 6px 6px; line-height: 1.5; }
+.op-item { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: center; width: 100%; padding: 6px 8px; border-radius: 8px; font-size: 13.5px; line-height: 1.4; }
+.op-item:hover { background: var(--tint); }
+.op-item:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.op-item[aria-current="true"] { background: var(--tint); box-shadow: inset 3px 0 0 var(--accent); font-weight: 700; }
+.num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.op-detail { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+.op-detail .gname { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.op-detail h3 { font-size: 18px; margin: 2px 0 6px; display: flex; gap: 10px; align-items: center; }
+.op-detail h3 .num { width: 30px; height: 30px; font-size: 14px; flex: none; }
+.op-detail p { font-size: 14px; }
+.op-detail .ex { font-size: 13px; color: var(--muted); margin: 0; overflow-wrap: anywhere; }
+.op-detail .stat { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.detail-cols { display: grid; grid-template-columns: 1fr; gap: 4px 24px; }
+.stack { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin: 6px 0 6px; background: var(--tint); }
+.stack span { display: block; height: 100%; }
+.stack .s3 { background: var(--s-both); }
+.stack .s1 { background: var(--s-fwd-soft); }
+.stack .s2 { background: var(--s-rev); }
+.stack .s0 { background: repeating-linear-gradient(135deg, var(--s-none) 0 1.5px, transparent 1.5px 5px); }
+.stack-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); }
+.stack-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.tt { list-style: none; margin: 6px 0 0; padding: 0; }
+.stat.tie { margin: 4px 0 0; }
+.tt li { display: grid; grid-template-columns: minmax(0, 1fr) 8em; gap: 10px; align-items: center; padding: 3px 0; font-size: 13.5px; }
+.tt .nm { overflow-wrap: anywhere; }
+.tt .nm button { all: unset; cursor: pointer; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.tt .nm button:hover { text-decoration-color: currentColor; }
+.tt .nm button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tt .meter { display: grid; grid-template-columns: 1fr 3.2em; gap: 6px; align-items: center; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12.5px; text-align: right; }
+.tt .meter span:first-child { height: 6px; border-radius: 3px; background: var(--accent); min-width: 2px; opacity: .75; }
+.list-ctl { position: sticky; top: 48px; z-index: 5; background: var(--bg); padding: 8px 0 6px; border-bottom: 1px solid var(--line); }
+.list-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 8px; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.per-page { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.per-page select { flex: none; font-size: 14px; min-height: 32px; padding: 3px 8px; }
+.chip { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; cursor: pointer; min-height: 32px; }
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.chip .n { opacity: .75; margin-left: 4px; font-variant-numeric: tabular-nums; }
+.chip.target { background: var(--tint); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.legend { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
+.status-line { font-size: 13.5px; color: var(--muted); margin: 8px 0 4px; min-height: 1.5em; }
+ol.pairs { list-style: none; margin: 0; padding: 0; }
+.pair { display: grid; grid-template-columns: 2.9em 1fr auto; gap: 0 10px; padding: 9px 4px; border-bottom: 1px solid var(--line); align-items: start; }
+.pair:hover { background: var(--surface); }
+.rank { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; padding-top: 2px; }
+.titles { min-width: 0; font-size: 14.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.titles a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.titles a:hover { text-decoration-color: currentColor; }
+.titles .arrow { color: var(--muted); margin: 0 4px; }
+.side { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.score { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.st { display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; line-height: 1; white-space: nowrap; border-radius: 999px; padding: 4px 8px; border: 1.5px solid; font-weight: 600; }
+.st .sym { font-size: 12.5px; }
+.st-3 { background: var(--s-both); border-color: var(--s-both); color: var(--s-both-ink); }
+.st-1 { color: var(--s-fwd); border-color: var(--s-fwd); }
+.st-2 { color: var(--s-rev); border-color: var(--s-rev); }
+.st-0 { color: var(--s-none); border-color: var(--s-none); border-style: dashed; font-weight: 500; }
+.more { display: block; width: 100%; font: inherit; font-size: 14.5px; margin: 12px 0 4px; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); font-weight: 600; cursor: pointer; }
+.more:hover { border-color: var(--accent); }
+
+/* ── 周縁から中心へ */
+.hub-ctl { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; max-width: 560px; }
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 10px 8px; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart svg text { fill: var(--ink); font-family: inherit; }
+.chart svg .muted { fill: var(--muted); }
+.chart svg .axis { stroke: var(--muted); stroke-width: 1; }
+.chart svg .grid { stroke: var(--line); stroke-width: 1; }
+.chart svg .fwd { fill: var(--s-fwd); }
+.chart svg .rev { fill: var(--s-rev); }
+.chart svg .thin { opacity: .35; }
+.chart-legend { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; font-size: 13px; color: var(--muted); padding: 0 6px; }
+.chart-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+table.numtab { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; font-variant-numeric: tabular-nums; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+table.numtab th, table.numtab td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+table.numtab tr:last-child td { border-bottom: 0; }
+table.numtab th:first-child, table.numtab td:first-child { text-align: left; }
+table.numtab th { color: var(--muted); font-weight: 600; background: var(--tint); }
+
+/* ── 記事・2 記事 */
+.pick { position: relative; margin-bottom: 10px; max-width: 560px; }
+.pick label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
+.sugg { position: absolute; left: 0; right: 0; top: 100%; z-index: 30; list-style: none; margin: 2px 0 0; padding: 4px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 22px rgba(0,0,0,.14); max-height: 300px; overflow-y: auto; }
+.sugg li { padding: 7px 12px; font-size: 15px; cursor: pointer; overflow-wrap: anywhere; }
+.sugg li[aria-selected="true"], .sugg li:hover { background: var(--tint); }
+.sugg li.sugg-note { cursor: default; font-size: 13.5px; color: var(--muted); background: none; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.art-head { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 8px 0 14px; }
+.art-head .ttl { font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.art-head .ttl a { text-decoration-color: var(--line); text-underline-offset: 3px; }
+.art-ops { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.art-op { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px 2px 3px; font-variant-numeric: tabular-nums; background: var(--bg); }
+.art-op .num { width: 20px; height: 20px; font-size: 11px; }
+button.art-op { font: inherit; font-size: 12.5px; color: inherit; cursor: pointer; }
+.art-opname { margin-top: 8px; font-weight: 600; color: var(--accent); }
+button.art-op:hover { border-color: var(--accent); }
+button.art-op[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.art-op[aria-pressed="true"] .num { background: #fff; color: var(--accent); }
+.art-cols { display: grid; grid-template-columns: 1fr; gap: 6px 28px; }
+.art-cols h3 { font-size: 15px; margin-top: 8px; }
+.opbadge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 700; margin-right: 6px; vertical-align: 1px; }
+.goto { all: unset; cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-decoration-color: var(--muted); text-underline-offset: 3px; }
+.goto:hover { text-decoration-style: solid; color: var(--accent); }
+.goto:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ext { font-size: 12px; color: var(--muted); text-decoration: none; margin-left: 3px; }
+.self { font-weight: 700; }
+.art-ctl { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 4px 0 6px; }
+.pair-ctl { display: flex; gap: 8px; margin: 4px 0 10px; }
+.btn { font: inherit; font-size: 14.5px; min-height: 40px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.result { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; max-width: 760px; }
+.result .big { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+.result .best { border-left: 3px solid var(--accent); padding-left: 10px; margin: 8px 0; }
+.result .best .gname { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.result .links { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; align-items: center; }
+.bars { list-style: none; margin: 8px 0 0; padding: 0; }
+.bars li { display: grid; grid-template-columns: 7em 1fr 3.6em; gap: 8px; align-items: center; font-size: 13px; padding: 2px 0; }
+.bars .bar { height: 8px; border-radius: 4px; background: var(--s-fwd-soft); min-width: 2px; }
+.bars li:first-child .bar { background: var(--accent); }
+.bars li:first-child .nm { font-weight: 700; color: var(--accent); }
+.bars .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.bars .nm { color: var(--ink); white-space: nowrap; }
+
+/* ── モデルの説明 */
+.model-doc h2 { font-size: 17px; margin: 26px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+.model-doc p, .model-doc li { font-size: 15px; }
+.model-lead { font-size: 15.5px; font-weight: 600; color: var(--accent); }
+.formula { font-family: "STIX Two Math", "Cambria Math", "Times New Roman", serif; font-size: 20px; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; line-height: 1.8; }
+.formula sub { font-size: .72em; }
+.steps { padding-left: 1.4em; }
+.steps li { margin-bottom: 6px; }
+table.kv, table.cmp { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface); border: 1px solid var(--line); margin: 6px 0 10px; }
+table.kv th, table.kv td, table.cmp th, table.cmp td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+table.kv th { width: 30%; color: var(--muted); font-weight: 600; background: var(--tint); }
+table.cmp tr:first-child th { background: var(--tint); color: var(--muted); }
+table.cmp th { font-weight: 600; }
+.model-doc table.cmp td:last-child { background: var(--chg); }
+table.cmp td:last-child { color: var(--accent); font-weight: 600; }
+.model-fig { margin: 14px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.model-fig svg { display: block; width: 100%; height: auto; max-height: 240px; }
+.model-fig .mv { stroke: var(--s-fwd); stroke-width: 2.5; }
+.model-fig .mh { fill: var(--s-fwd); }
+.model-fig .src { fill: var(--muted); }
+.model-fig .pred { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; }
+.model-fig .tgt { fill: var(--accent); }
+.model-fig .lb { fill: var(--ink); font-size: 21px; font-family: "STIX Two Math", "Cambria Math", "Times New Roman", serif; }
+.model-fig .mt { fill: var(--s-fwd); }
+.model-fig figcaption { margin-top: 6px; }
+
+/* ── スマホ：概要は機能一覧のポータル、各機能は 1 ページずつ */
+.pagebar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.pagebar-in { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.back { font: inherit; font-size: 14px; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 8px 0; cursor: pointer; white-space: nowrap; }
+.pagebar-t { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 論文のタイトルと著者は概要（ポータル）だけに出す */
+body:not([data-page="overview"]) .title-block { display: none; }
+body:not([data-page="overview"]) .top-bar { padding-bottom: 10px; }
+@media (max-width: 639px) {
+  nav.tabs { display: none; }
+}
+@media (min-width: 640px) { .pagebar { display: none !important; } }
+footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); margin-top: 24px; }
+
+@media (min-width: 640px) {
+  h1 { font-size: 24px; }
+  h1 .sub { font-size: 17px; }
+  .features { grid-template-columns: 1fr 1fr; }
+  .qa { grid-template-columns: 1fr 1fr; }
+  .pair { grid-template-columns: 3.4em 1fr auto; }
+}
+@media (min-width: 900px) {
+  .cl-layout { grid-template-columns: 290px minmax(0, 1fr); }
+  .sidebar { display: block; position: sticky; top: 60px; max-height: calc(100vh - 76px); overflow-y: auto; padding-right: 4px; }
+  .cl-pick { display: none; }
+  .detail-cols { grid-template-columns: 1fr 1fr; }
+  .detail-cols > :first-child { grid-column: 1 / -1; }
+  .art-cols { grid-template-columns: 1fr 1fr; }
+  .list-ctl { top: 48px; }
+}
+</style>
 </head>
 <body>
-  <main>
-    <header>
-      <p class="event"><a href="../">じんもんこん2026 ポスター P-28</a></p>
-      <h1>Wikipedia編集者はどのように記事をリンクするのか：文書ベクトルの線形変換に基づく有向リンクのモデル化と学習</h1>
-    </header>
-    <section class="panel" aria-labelledby="results">
-      <h2 id="results">クラスタの結果</h2>
-      <p>可視化は準備中です。公開後は、ポスターで扱った16クラスタについて、記事ペアの例やモデルによる割り当て結果をこのページで確認できます。</p>
-    </section>
-    <nav aria-label="関連ページ" class="actions">
-      <a class="action" href="../poster/">ポスターを見る</a>
-    </nav>
-  </main>
+<header class="top">
+  <div class="wrap">
+    <div class="top-bar">
+      <a href="../" data-i18n="home">← P-28 トップ</a>
+      <button class="lang" id="lang" type="button" lang="en">English</button>
+    </div>
+    <div class="title-block">
+      <span class="badge-event" data-i18n="badge">じんもんこん2026 ポスター P-28 補足資料</span>
+      <h1><span data-i18n="h1">Wikipedia 編集者はどのように記事をリンクするのか</span><span class="sub" data-i18n="h1sub">文書ベクトルの線形変換に基づく有向リンクのモデル化と学習</span></h1>
+      <p class="authors" data-i18n="authors">橋本 進（国立情報学研究所）・岡田 進之介（関西大学）・須田 永遠（名古屋大学）・大向 一輝（東京大学）</p>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" data-i18n-aria="tabs_aria" aria-label="機能">
+  <div class="wrap tablist" role="tablist">
+    <button class="tab" role="tab" type="button" id="tab-overview" data-tab="overview" aria-controls="overview" aria-selected="true" data-i18n="tab_overview">概要</button>
+    <button class="tab" role="tab" type="button" id="tab-model" data-tab="model" aria-controls="model" aria-selected="false" data-i18n="tab_model">モデル</button>
+    <button class="tab" role="tab" type="button" id="tab-clusters" data-tab="clusters" aria-controls="clusters" aria-selected="false" data-i18n="tab_clusters">クラスタと上位対</button>
+    <button class="tab" role="tab" type="button" id="tab-hub" data-tab="hub" aria-controls="hub" aria-selected="false" data-i18n="tab_hub">周縁から中心へ</button>
+    <button class="tab" role="tab" type="button" id="tab-article" data-tab="article" aria-controls="article" aria-selected="false" data-i18n="tab_article">記事から探す</button>
+    <button class="tab" role="tab" type="button" id="tab-pair" data-tab="pair" aria-controls="pair" aria-selected="false" data-i18n="tab_pair">2 記事を調べる</button>
+  </div>
+</nav>
+
+<nav class="pagebar" id="pagebar" hidden>
+  <div class="wrap pagebar-in">
+    <button class="back" id="back" type="button" data-i18n="back_portal">← 機能一覧</button>
+    <span class="pagebar-t" id="pagebar-t"></span>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section id="overview" class="panel narrow" role="tabpanel" aria-labelledby="tab-overview">
+    <p class="lead" data-i18n="about_p">Wikipedia のリンクには、編集者の判断の中身（上位概念へ／作者へ／派生記事へ）が記録されていません。</p>
+    <div class="features">
+      <button class="feature" type="button" data-go="model"><span class="ft" data-i18n="tab_model"></span><span class="fd" data-i18n="feat_model"></span></button>
+      <button class="feature" type="button" data-go="clusters"><span class="ft" data-i18n="tab_clusters"></span><span class="fd" data-i18n="feat_clusters"></span></button>
+      <button class="feature" type="button" data-go="hub"><span class="ft" data-i18n="tab_hub"></span><span class="fd" data-i18n="feat_hub"></span></button>
+      <button class="feature" type="button" data-go="article"><span class="ft" data-i18n="tab_article"></span><span class="fd" data-i18n="feat_article" data-i18n-mb="article"></span></button>
+      <button class="feature" type="button" data-go="pair"><span class="ft" data-i18n="tab_pair"></span><span class="fd" data-i18n="feat_pair" data-i18n-mb="pair"></span></button>
+    </div>
+    <p class="see" data-variant="p28"><a href="../poster/" data-i18n="toc_poster">ポスター PDF</a></p>
+    <p class="see" data-variant="dh" hidden><a href="../explore/" data-i18n="toc_p28">P-28 の結果</a></p>
+    <div class="qa" data-variant="p28">
+      <div class="card">
+        <div class="qa-q"><span class="tag">Q1</span><span data-i18n="q1"></span></div>
+        <p class="qa-a" data-i18n="a1"></p>
+        <ul><li data-i18n="a1_1"></li></ul>
+      </div>
+      <div class="card">
+        <div class="qa-q"><span class="tag">Q2</span><span data-i18n="q2"></span></div>
+        <p class="qa-a" data-i18n="a2"></p>
+        <ul><li data-i18n="a2_1"></li><li data-i18n="a2_2"></li></ul>
+      </div>
+    </div>
+
+    <div class="about-more">
+      <p class="cite small" data-i18n="cite"></p>
+      <p class="small" data-i18n="ack"></p>
+    </div>
+  </section>
+
+  <section id="model" class="panel narrow model-doc" role="tabpanel" aria-labelledby="tab-model" hidden>
+    <div data-i18n-html="model_a"></div>
+    <figure class="model-fig">
+      <svg viewBox="0 0 520 210" role="img" aria-hidden="true">
+        <defs>
+          <marker id="mh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mh"/></marker>
+        </defs>
+        <g class="fig-a">
+          <line x1="60" y1="150" x2="208" y2="62" class="mv" marker-end="url(#mh)"/>
+          <circle cx="60" cy="150" r="6" class="src"/>
+          <circle cx="216" cy="58" r="7" class="pred"/>
+          <circle cx="236" cy="70" r="6" class="tgt"/>
+          <text x="48" y="176" class="lb"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="14" font-style="italic">u</tspan></text>
+          <text x="245" y="88" class="lb"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="14" font-style="italic">v</tspan></text>
+          <text x="96" y="92" class="lb mt"><tspan font-style="italic">A</tspan><tspan baseline-shift="sub" font-size="14" font-style="italic">k</tspan><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="14" font-style="italic">u</tspan></text>
+        </g>
+        <g class="fig-b">
+          <line x1="320" y1="60" x2="456" y2="160" class="mv" marker-end="url(#mh)"/>
+          <circle cx="320" cy="60" r="6" class="src"/>
+          <circle cx="463" cy="165" r="7" class="pred"/>
+          <circle cx="478" cy="150" r="6" class="tgt"/>
+          <text x="276" y="68" class="lb"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="14" font-style="italic">u′</tspan></text>
+          <text x="486" y="140" class="lb"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="14" font-style="italic">v′</tspan></text>
+          <text x="400" y="100" class="lb mt"><tspan font-style="italic">A</tspan><tspan baseline-shift="sub" font-size="14" font-style="italic">k</tspan><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="14" font-style="italic">u′</tspan></text>
+        </g>
+      </svg>
+      <figcaption class="small" data-i18n-html="model_fig"></figcaption>
+    </figure>
+    <div data-i18n-html="model_b"></div>
+  </section>
+
+  <section id="clusters" class="panel" role="tabpanel" aria-labelledby="tab-clusters" hidden>
+    <div class="panel-intro"><p data-i18n="ops_p"></p></div>
+    <div class="cl-layout">
+      <aside class="sidebar" id="groups" data-i18n-aria="cluster" aria-label="クラスタ"></aside>
+      <div>
+        <div class="cl-pick">
+          <label for="op-select" class="small" style="white-space:nowrap" data-i18n="cluster">クラスタ</label>
+          <select id="op-select"></select>
+        </div>
+        <div id="op-detail"></div>
+        <div class="list-ctl">
+          <input id="q" type="search" data-i18n-ph="q_ph" placeholder="記事名で絞り込む" autocomplete="off" data-i18n-aria="q_aria" aria-label="記事名で絞り込む">
+          <div class="list-row">
+            <div class="filters" id="filters" role="group" data-i18n-aria="filters_aria" aria-label="実際のリンクの有無で絞り込む"></div>
+            <label class="per-page"><span data-i18n="per_page">表示件数</span>
+              <select id="per-page">
+                <option value="20">20</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+                <option value="1000" data-i18n="per_all">すべて</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <p class="status-line" id="status" aria-live="polite"></p>
+        <ol class="pairs" id="pairs"></ol>
+        <button class="more" id="more" type="button" hidden></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="hub" class="panel narrow" role="tabpanel" aria-labelledby="tab-hub" hidden>
+    <div class="hub-ctl">
+      <label for="hub-select" class="small" style="white-space:nowrap" data-i18n="hub_sel">対象</label>
+      <select id="hub-select"></select>
+    </div>
+    <div class="chart">
+      <div class="chart-legend"><span><i style="background:var(--s-fwd)"></i><span data-i18n="same_dir">同じ向き</span></span><span><i style="background:var(--s-rev)"></i><span data-i18n="rev_dir">逆向き</span></span></div>
+      <div id="hub-chart"></div>
+    </div>
+    <p class="small" id="hub-note" style="margin-top:8px"></p>
+  </section>
+
+  <section id="article" class="panel" role="tabpanel" aria-labelledby="tab-article" hidden>
+    <div class="pick">
+      <label for="art-in" data-i18n="art_label">記事</label>
+      <input id="art-in" type="search" data-i18n-ph="art_ph" placeholder="記事名" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="art-in-list" aria-autocomplete="list">
+      <ul class="sugg" id="art-in-list" role="listbox" hidden></ul>
+    </div>
+    <div class="art-ctl">
+      <div class="filters" id="art-scope" role="group" data-i18n-aria="art_scope_aria" aria-label="対象">
+        <button class="chip" type="button" data-scope="top" aria-pressed="true" data-i18n="art_scope_top">各クラスタの上位 1,000 件</button>
+        <button class="chip" type="button" data-scope="all" aria-pressed="false" data-i18n="art_scope_all" data-i18n-mb="full">全記事</button>
+      </div>
+      <div class="filters" id="art-link" role="group" data-i18n-aria="art_link_aria" aria-label="リンク">
+        <button class="chip" type="button" data-link="all" aria-pressed="true" data-i18n="link_all">すべて</button>
+        <button class="chip" type="button" data-link="real" aria-pressed="false" data-i18n="link_real">実際のリンク</button>
+        <button class="chip" type="button" data-link="virtual" aria-pressed="false" data-i18n="link_virtual">仮想リンク</button>
+      </div>
+    </div>
+      <label class="per-page"><span data-i18n="per_page">表示件数</span>
+        <select id="art-per-page">
+          <option value="20">20</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+          <option value="1000" data-i18n="per_all">すべて</option>
+        </select>
+      </label>
+    <p class="status-line" id="art-status" aria-live="polite"></p>
+    <div id="art-result"></div>
+  </section>
+
+  <section id="pair" class="panel" role="tabpanel" aria-labelledby="tab-pair" hidden>
+    <div class="pick">
+      <label for="pa" data-i18n="src">リンク元</label>
+      <input id="pa" type="search" data-i18n-ph="pa_ph" placeholder="記事名" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="pa-list" aria-autocomplete="list">
+      <ul class="sugg" id="pa-list" role="listbox" hidden></ul>
+    </div>
+    <div class="pick">
+      <label for="pb" data-i18n="tgt">リンク先</label>
+      <input id="pb" type="search" data-i18n-ph="pb_ph" placeholder="記事名" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="pb-list" aria-autocomplete="list">
+      <ul class="sugg" id="pb-list" role="listbox" hidden></ul>
+    </div>
+    <div class="pair-ctl">
+      <button class="btn" id="swap" type="button" data-i18n="swap">⇅ 入れ替え</button>
+    </div>
+    <p class="status-line" id="pair-status" aria-live="polite"></p>
+    <div id="pair-result"></div>
+  </section>
+  <p class="small site-src" data-i18n-html="src_p1"></p>
+</main>
+
+
+<script id="meta" type="application/json">{"variant":"p28","groups":[{"id":"hub","name":"ハブ／一般化","name_en":"Hub / generalization","summary":"専門的な派生記事からハブとなる主記事へと向かうリンクを表すクラスタ群。","summary_en":"Clusters representing links from specialised spin-off articles to main articles that act as hubs.","operators":[1,4,10,12,15],"reciprocity":{"numerator":1026,"denominator":2352}},{"id":"family","name":"記事ファミリー","name_en":"Article family","summary":"主記事と派生記事、人物と著作など、同じトピックを共有する記事同士の相互リンクを表すクラスタ群。","summary_en":"Clusters representing reciprocal links among articles that share a topic, such as main and spin-off articles or persons and their works.","operators":[3,5,7,11,14],"reciprocity":{"numerator":2084,"denominator":2841}},{"id":"thought","name":"思想・分類","name_en":"Thought / classification","summary":"宗教・政治思想や非西洋の思想、批評理論などへのリンクを示すクラスタ群。","summary_en":"Clusters showing links to religious and political thought, non-Western thought, critical theory and the like.","operators":[2,6,8,13],"reciprocity":{"numerator":1420,"denominator":2194}},{"id":"attribution","name":"帰属・系譜","name_en":"Attribution / lineage","summary":"思想や著作などから、その提唱者や著者の人物記事へと向かう記事対が上位に目立つクラスタ群。","summary_en":"Clusters whose top pairs prominently run from ideas or works to the person articles of their proponents or authors.","operators":[9,16],"reciprocity":{"numerator":594,"denominator":905}}],"operators":{"1":{"title":"倫理学の一般概念へ","text":"倫理学の個別のトピックから、倫理学のより一般的なページへのリンク。主なリンク先として倫理学（Ethics）や道徳性（Morality）がある。一般的な概念から、その倫理学上の用法を扱う記事へのリンクも含まれる。","title_en":"Toward general ethical concepts","text_en":"Links from specific topics in ethics to more general pages on ethics. Main targets include Ethics and Morality. Also includes links from general concepts to articles on their use in ethics.","examples":[["Normative ethics","->","Ethics"],["Secular morality","->","Morality"],["Relativism","->","Moral relativism"]],"counts":[438,243,95,224],"top_targets":{"rows":[["Ethics",375,180],["Normative ethics",88,25],["Morality",40,21],["Outline of ethics",25,1],["Ethics in religion",24,5],["Moral psychology",24,11],["Applied ethics",16,11],["History of ethics",15,0],["Environmental ethics",13,6]],"tie":[13,2]},"top_sources":{"rows":[["Behavioral ethics",5,3],["Contemporary ethics",5,4],["Moral relativism",5,4],["American philosophy",4,3],["Anarcha-feminism",4,1],["Applied philosophy",4,3],["Axiological ethics",4,1],["David S. Oderberg",4,1],["Evil God challenge",4,1]],"tie":[4,19]},"distinct_targets":164,"distinct_sources":686,"score_min":0.805,"score_max":0.949},"2":{"title":"宗教・精神的伝統の上位分類","text":"宗教を中心に、思想や概念に関する下位カテゴリーが上位カテゴリーにリンクされる。スコア上位にはヒンドゥー、ジャイナ教、カバラ、中国古典など非西洋・非キリスト教のトピックが多い。","title_en":"Higher classes of religious and spiritual traditions","text_en":"Mainly in religion, subcategories of ideas and concepts link to higher categories. The top-scoring pairs include many non-Western, non-Christian topics such as Hindu, Jain, Kabbalistic and classical Chinese thought.","examples":[["Taoist philosophy","->","Taoism"],["Kabbalistic approaches to the sciences and humanities","->","Kabbalah"],["Tattva (Shaivism)","->","Tattva"]],"counts":[365,194,137,304],"top_targets":{"rows":[["Taoist philosophy",37,1],["Taoism",36,30],["Buddhist philosophy",24,11],["Nondualism",21,8],["Saṃsāra",18,11],["Ātman (Hinduism)",17,14],["God in Hinduism",16,4],["Tao",16,11],["Śūnyatā",16,12]],"tie":[15,3]},"top_sources":{"rows":[["Indian philosophy",15,8],["Vishishtadvaita",14,8],["Mind in Eastern philosophy",11,5],["Vedanta",11,8],["Dvaitadvaita Vedanta",9,4],["Hindu philosophy",9,7],["History of metaphysics",8,6],["Jain philosophy",8,6],["Saṃsāra (Jainism)",8,3]],"tie":[7,2]},"distinct_targets":355,"distinct_sources":555,"score_min":0.767,"score_max":0.958},"3":{"title":"主記事と派生記事","text":"人物や概念の主記事と派生記事同士のリンク。主記事→派生記事と派生記事→主記事の両方が含まれる。","title_en":"Main and spin-off articles","text_en":"Links between the main article on a person or concept and its spin-off articles, in both directions (main → spin-off and spin-off → main).","examples":[["Friedrich Nietzsche","<->","Friedrich Nietzsche bibliography"],["Eugenics","->","History of eugenics"],["Charles Sanders Peirce bibliography","->","Charles Sanders Peirce"]],"counts":[290,176,152,382],"top_targets":{"rows":[["Sociology of gender",7,1],["Cultural feminism",5,3],["Feminist theory",5,2],["Gender-critical feminism",5,0],["Moksha",5,5],["Black feminism",4,2],["Environmental justice",4,4],["Greenwashing",4,4],["Lesbian feminism",4,3]],"tie":[4,8]},"top_sources":{"rows":[["Advaita Vedanta",80,36],["Hindu philosophy",13,3],["Feminist theory",11,4],["Feminist philosophy",10,3],["Vedanta",10,7],["Gender history",9,2],["List of publications in philosophy",9,1],["Feminist metaphysics",8,3],["Historiography of science",8,4],["Mathematical logic",8,4]],"tie":null},"distinct_targets":774,"distinct_sources":601,"score_min":0.759,"score_max":0.975},"4":{"title":"Philosophyへの集約","text":"哲学的概念や哲学者、哲学に関する研究機関などの雑多な哲学関連記事が、哲学の記事へとリンクされる。スコア上位のリンク先はほぼ Philosophy となっている。Philosophy へ直接リンクする哲学者の記事は西洋圏の人物が多く、非西洋圏の哲学者は少ない。","title_en":"Converging on Philosophy","text_en":"Miscellaneous philosophy-related articles (concepts, philosophers, research institutions) link to the Philosophy article; the top-scoring targets are almost all Philosophy. The philosophers whose articles link directly to Philosophy are mostly Western; few are non-Western.","examples":[["Islamic philosophy","->","Philosophy"],["John McDowell","->","Philosophy"],["The Journal of Philosophy","->","Philosophy"]],"counts":[456,456,23,65],"top_targets":{"rows":[["Philosophy",947,498],["Philosophy of science",25,16],["Historiography of Chinese philosophy",5,1],["Outline of philosophy",4,0],["Definitions of philosophy",3,1],["History of philosophy",3,0],["Chinese philosophy",2,1],["Feminist philosophy",2,0],["Metaphilosophy",2,1],["Modern philosophy",2,0]],"tie":null},"top_sources":{"rows":[["2015 in philosophy",2,0],["Empiricism",2,1],["History of metaphysics",2,0],["History of political thought",2,1],["Islamic philosophy",2,1],["List of philosophies",2,1],["List of philosophy journals",2,1],["List of publications in philosophy",2,1],["Meaning (philosophy)",2,1]],"tie":[2,3]},"distinct_targets":15,"distinct_sources":988,"score_min":0.848,"score_max":0.968},"5":{"title":"人物・著作と歴史／受容","text":"人物から著作・思想、および思想から人物への両方のリンクを含む。近代的なフェミニズムに関するリンクも含まれる。","title_en":"Persons and works, history and reception","text_en":"Includes links both from persons to their works and ideas and from ideas to persons. Links on modern feminism also appear.","examples":[["Martin Heidegger","->","Martin Heidegger and Nazism"],["Philosophy of Søren Kierkegaard","->","Søren Kierkegaard"],["Economic and Philosophic Manuscripts of 1844","->","Karl Marx"],["Feminist theory","->","History of feminism"]],"counts":[340,162,132,366],"top_targets":{"rows":[["Karl Marx",40,31],["Nazi Germany",23,21],["Nazi Party",18,16],["Ludwig Wittgenstein",17,16],["History of feminism",13,1],["Nazism",13,9],["Young Marx",12,2],["Friedrich Nietzsche",11,10],["Martin Heidegger and Nazism",11,2]],"tie":[11,2]},"top_sources":{"rows":[["Islamic philosophy",18,4],["Heideggerian terminology",8,4],["Buddhist philosophy",7,5],["Feminist theory",7,5],["Mathematical logic",7,4],["Objectivism",7,6],["Relations of production",7,1],["Secret Reports on Nazi Germany",7,1],["Sociology of gender",7,2],["Volksgemeinschaft",7,3]],"tie":null},"distinct_targets":553,"distinct_sources":662,"score_min":0.748,"score_max":0.937},"6":{"title":"個別主題から理論へ","text":"個別的な概念や思想、トピックが、より大きなカテゴリーへと接続される。人物記事はあまりみられない。","title_en":"From specific topics to theories","text_en":"Specific concepts, ideas and topics connect to larger categories. Few person articles appear.","examples":[["Outline of metaphysics","->","Metaphysics"],["Nyāya Sūtras","->","Nyaya"],["Situation semantics","->","Situation theory"]],"counts":[276,227,124,373],"top_targets":{"rows":[["Metaphysics",54,41],["Islamic philosophy",40,20],["History of metaphysics",25,0],["Epistemology",14,13],["Immanuel Kant",11,10],["Scientific method",11,7],["Buddhist philosophy",10,2],["Nyaya",10,10],["Outline of metaphysics",10,1],["Western philosophy",10,6]],"tie":null},"top_sources":{"rows":[["Jainism",7,4],["Western philosophy",6,3],["German philosophy",5,1],["Italian idealism",5,5],["Neo-Vedanta",5,2],["Philosophy in the Soviet Union",5,2],["Aestheticism",4,2],["Analytic philosophy",4,3],["Artist",4,3]],"tie":[4,9]},"distinct_targets":468,"distinct_sources":762,"score_min":0.777,"score_max":0.945},"7":{"title":"関連概念・領域","text":"哲学的概念や著作で、関連するものが相互にリンクされる。","title_en":"Related concepts and fields","text_en":"Related philosophical concepts or works link to each other.","examples":[["Ethics of artificial intelligence","<->","Machine ethics"],["Krishnamurti's Journal","<->","Krishnamurti's Notebook"]],"counts":[173,145,154,528],"top_targets":{"rows":[["Ethics of artificial intelligence",6,3],["Marxist humanism",5,2],["Problem of evil",5,4],["Religious responses to the problem of evil",5,2],["Agnosticism",4,4],["Art",4,2],["Economic and Philosophic Manuscripts of 1844",4,3],["Fascism and ideology",4,1],["History of aesthetics",4,0]],"tie":[4,5]},"top_sources":{"rows":[["Fascism and ideology",7,3],["Marxist philosophy",7,4],["Buddhist philosophy",6,5],["Marxist feminism",6,1],["Marxist schools of thought",5,4],["Agnosticism",4,3],["Bibliography of Søren Kierkegaard",4,0],["Eastern philosophy",4,3],["Fascism",4,1]],"tie":[4,9]},"distinct_targets":767,"distinct_sources":779,"score_min":0.805,"score_max":0.981},"8":{"title":"思潮・理論の枠組みへ","text":"フェミニズムなどの批評理論や、非西洋思想、政治思想を中心としたリンク。","title_en":"Toward frameworks of movements and theories","text_en":"Links centred on critical theory such as feminism, non-Western thought and political thought.","examples":[["Feminist views on transgender topics","<->","Gender-critical feminism"],["Outline of critical theory","->","Critical theory"],["History of Sufism","<->","Sufism"],["History of communism","<->","Communism"]],"counts":[173,161,174,492],"top_targets":{"rows":[["Chinese philosophy",15,9],["Jurisprudence",13,12],["Feminist theory",10,5],["Philosophy of mathematics",10,9],["Feminist epistemology",9,3],["Feminist political theory",8,1],["Feminist sociology",8,2],["Hindu philosophy",8,6],["Jain philosophy",8,5],["Western Marxism",8,3]],"tie":null},"top_sources":{"rows":[["Feminist theory",9,4],["Confucianism",6,3],["Brahman",5,4],["List of fascist movements",5,3],["List of philosophers born in the centuries BC",5,5],["Western esotericism and arts",5,5],["Chinese philosophy",4,2],["Confucius",4,3],["Feminist movement",4,1]],"tie":[4,12]},"distinct_targets":554,"distinct_sources":730,"score_min":0.815,"score_max":0.957},"9":{"title":"思想から人物へ・論理学の上位分類","text":"古代ギリシャの哲学者を中心に、ある人物の名前を冠する思想からその人物へのリンクが多くみられる。一方で論理学の派生記事から主記事へのリンクもみられる。","title_en":"From doctrines to persons; higher classes of logic","text_en":"Mainly around ancient Greek philosophers, many links run from a doctrine named after a person to that person. Links from spin-off articles on logic to the main article also appear.","examples":[["Epicureanism","->","Epicurus"],["Platonism","->","Plato"],["Propositional logic","->","Logic"]],"counts":[339,151,142,368],"top_targets":{"rows":[["Mathematical logic",47,26],["Propositional logic",31,18],["Logic",28,18],["Proof theory",28,15],["History of logic",24,6],["Philosophy of logic",23,2],["Philosophical logic",16,7],["Socrates",15,14],["Plato",12,12],["Term logic",12,7]],"tie":null},"top_sources":{"rows":[["Philosophy of mind",12,3],["Idealism",9,3],["Interpretation (logic)",8,4],["Conditional logic",7,1],["Islamic philosophy",7,5],["Philosophy of mathematics",7,5],["Italian idealism",6,4],["Argument",5,3],["Business and Professional Ethics Journal",5,1]],"tie":[5,13]},"distinct_targets":463,"distinct_sources":611,"score_min":0.76,"score_max":0.938},"10":{"title":"上位概念へ","text":"ある概念や思想の一側面や部分が、元の上位概念にリンクされる。","title_en":"Toward broader concepts","text_en":"An aspect or part of a concept or idea links to the broader concept it belongs to.","examples":[["Conceptions of logic","->","Logic"],["Feminist art movement in the United States","->","Feminist art movement"],["Free will in theology","->","Free will"]],"counts":[268,228,114,390],"top_targets":{"rows":[["Logic",90,68],["Philosophy of logic",55,5],["Propositional logic",21,12],["Philosophical logic",19,6],["Feminist theory",14,7],["Mathematical logic",14,9],["Models of scientific inquiry",12,2],["Feminist sociology",10,0],["Outline of logic",9,2],["Syntax",9,7]],"tie":null},"top_sources":{"rows":[["Conceptions of logic",6,1],["Feminist political theory",6,3],["History of logic",6,4],["Jean-Yves Béziau",6,2],["John Corcoran (logician)",6,4],["Truth",6,2],["Argumentation theory",5,3],["Christian feminism",5,0],["Classical logic",5,2]],"tie":[5,9]},"distinct_targets":481,"distinct_sources":656,"score_min":0.786,"score_max":0.96},"11":{"title":"人物と著作・対概念","text":"著作とそのトピックとなる人物、学統・概念・思想と著作が両方向でリンクされる。また時間的前後のリンクもみられる。","title_en":"Persons and works, paired concepts","text_en":"Works and the persons they are about, and schools, concepts or ideas and works, link in both directions. Links between chronologically adjacent items also appear.","examples":[["Frantz Fanon","<->","Frantz Fanon (book)"],["Critical Pedagogy Primer","<->","Critical pedagogy"],["List of philosophers born in the 18th century","<->","List of philosophers born in the 17th century"]],"counts":[363,114,129,394],"top_targets":{"rows":[["Feminist metaphysics",10,1],["Hindu philosophy",10,5],["2019 in philosophy",7,0],["Vedanta",7,7],["Young Marx",7,6],["2020 in philosophy",6,0],["2021 in philosophy",6,0],["Andreas Urs Sommer",6,0],["Marx's method",6,0]],"tie":[5,9]},"top_sources":{"rows":[["2020 in philosophy",8,0],["2019 in philosophy",7,0],["Feminist legal theory",7,1],["Marxist humanism",7,5],["2017 in philosophy",6,0],["2018 in philosophy",6,0],["2021 in philosophy",6,0],["Feminist ethics",6,0],["Marxist schools of thought",6,3]],"tie":[5,7]},"distinct_targets":669,"distinct_sources":725,"score_min":0.8,"score_max":0.94},"12":{"title":"研究基盤・学術媒体へ","text":"思想や概念、哲学者などのページから、哲学関連データベース（主に Stanford Encyclopedia of Philosophy）や学術雑誌、機関へとリンクされる。","title_en":"Toward research infrastructure and scholarly venues","text_en":"Pages on ideas, concepts and philosophers link to philosophy reference works (mainly the Stanford Encyclopedia of Philosophy), journals and institutions.","examples":[["History of metaphysics","->","Stanford Encyclopedia of Philosophy"],["Ayn Rand","->","The Journal of Ayn Rand Studies"],["John Dewey","->","Center for Dewey Studies"]],"counts":[740,173,30,57],"top_targets":{"rows":[["Stanford Encyclopedia of Philosophy",472,106],["Internet Encyclopedia of Philosophy",89,20],["List of philosophical encyclopedias",50,0],["Philosophy Documentation Center",41,15],["PhilPapers",36,8],["List of philosophy journals",24,0],["The Encyclopedia of Philosophy",16,1],["The Journal of Philosophy",11,2],["Kierkegaard Studies Yearbook",10,0]],"tie":[10,2]},"top_sources":{"rows":[["List of publications in philosophy",9,0],["Outline of philosophy",9,6],["Analytic philosophy",8,1],["History of philosophy",5,0],["International Journal of Philosophical Studies",5,0],["Philosophy",5,1],["The Journal of Philosophy",5,1],["Applied philosophy",4,0],["Book of the 24 Philosophers",4,0]],"tie":[4,7]},"distinct_targets":131,"distinct_sources":736,"score_min":0.728,"score_max":0.901},"13":{"title":"政治思想・イデオロギーの系統","text":"マルクス主義などの政治・経済思想やイデオロギーの系統関係を結ぶリンク。","title_en":"Lineages of political thought and ideology","text_en":"Links connecting lineages of political and economic thought and ideology, such as Marxism.","examples":[["Communism","->","Marxist schools of thought"],["Analytical Marxism","->","Marxist philosophy"],["Proto-fascism","->","Fascism"]],"counts":[430,192,127,251],"top_targets":{"rows":[["Political philosophy",90,54],["Marxist schools of thought",49,2],["Marxist philosophy",33,9],["Feminist political theory",32,1],["History of political thought",20,1],["Marxist humanism",20,7],["Liberal feminism",18,4],["Marxian class theory",17,2],["Confucianism",16,12],["Historical materialism",15,10]],"tie":null},"top_sources":{"rows":[["Marx's method",10,3],["Marxist philosophy",10,1],["Analytical Marxism",9,5],["Feminist metaphysics",8,0],["Philosophy in the Soviet Union",8,3],["Feminist theory",7,5],["Foundations of Leninism",7,0],["Liberalism",7,5],["Main Currents of Marxism",7,1]],"tie":[7,3]},"distinct_targets":304,"distinct_sources":580,"score_min":0.776,"score_max":0.949},"14":{"title":"人物・著作・歴史の関連記事","text":"人物や著作、概念や思想など雑多なトピックに関して、上位カテゴリーと下位カテゴリーの間で双方向にリンクされる。","title_en":"Related articles on persons, works and history","text_en":"On miscellaneous topics (persons, works, concepts, ideas), higher and lower categories link in both directions.","examples":[["Philosophical pessimism","->","History of philosophical pessimism"],["Political career of Cicero","->","Cicero"],["Compulsory Heterosexuality and Lesbian Existence","<->","Compulsory heterosexuality"]],"counts":[283,160,143,414],"top_targets":{"rows":[["Georg Wilhelm Friedrich Hegel",25,25],["Martin Heidegger",20,19],["Georg Wilhelm Friedrich Hegel bibliography",15,0],["Feminist ethics",11,0],["Feminist theory",11,4],["Søren Kierkegaard",9,9],["German philosophy",8,0],["Feminist metaphysics",7,1],["Influence and reception of Søren Kierkegaard",7,0]],"tie":[7,3]},"top_sources":{"rows":[["Marxist feminism",13,2],["Liberal feminism",10,1],["Socialist feminism",10,4],["Buddhist logico-epistemology",8,6],["Feminist method",6,0],["Alastair Hannay",5,1],["Andreas Arndt",5,2],["Feminist epistemology",5,1],["Feminist philosophy of science",5,3]],"tie":[5,2]},"distinct_targets":631,"distinct_sources":721,"score_min":0.795,"score_max":0.97},"15":{"title":"心・意識の一般主題へ","text":"心の哲学関連を中心に、概念が上位概念にリンクする。","title_en":"Toward general topics of mind and consciousness","text_en":"Mainly in the philosophy of mind, concepts link to broader concepts.","examples":[["Mind–body problem","->","Philosophy of mind"],["Mind in Eastern philosophy","->","Philosophy of mind"]],"counts":[387,226,97,290],"top_targets":{"rows":[["Philosophy of mind",227,121],["Mind",81,26],["Mind–body problem",59,23],["Mind–body dualism",40,26],["Consciousness",23,17],["Thought",17,5],["Philosophy of perception",16,8],["Free will",11,11],["Perception",8,6]],"tie":[8,2]},"top_sources":{"rows":[["Islamic feminism",12,1],["Ethics in religion",9,3],["Islamic philosophy",9,5],["Mind in Eastern philosophy",9,4],["Morality",7,4],["Problem of mental causation",7,4],["The Collected Works of C. G. Jung",7,4],["Materialism",6,3],["The Concept of Mind",6,3],["Tom Polger",6,0]],"tie":null},"distinct_targets":334,"distinct_sources":621,"score_min":0.772,"score_max":0.932},"16":{"title":"著作・学説から作者・創始者・代表人物へ","text":"近代の哲学者を中心に、著作や学説、研究からその著者や提唱者、研究対象へのリンク。ヒュームやロック、ニュートンなどへのリンクが多くみられる。","title_en":"From works and doctrines to authors, founders and representative figures","text_en":"Mainly around early modern philosophers, links run from works, doctrines and studies to their authors, proponents or subjects. Many links point to Hume, Locke and Newton.","examples":[["Humeanism","->","David Hume"],["An Essay Concerning Human Understanding","->","John Locke"],["Isaac Newton's occult studies","->","Isaac Newton"]],"counts":[509,160,105,226],"top_targets":{"rows":[["John Locke",70,48],["British philosophy",67,4],["David Hume",64,53],["Isaac Newton",34,27],["Economic and Philosophic Manuscripts of 1844",13,4],["History of feminism",13,1],["Liberalism",12,9],["Newtonianism",12,2],["Perspectives on capitalism by school of thought",12,0]],"tie":[11,3]},"top_sources":{"rows":[["Marxist–Leninist atheism",13,3],["Ingolf U. Dalferth",11,0],["Taoism",9,7],["White feminism",9,0],["Hindu philosophy",8,3],["Relationship between science and religion",8,3],["Feminist theology",7,0],["Marxian class theory",7,1],["Philosophy of religion",7,1]],"tie":[7,2]},"distinct_targets":383,"distinct_sources":638,"score_min":0.722,"score_max":0.924}},"hub_bins":[[1,4],[5,19],[20,99],[100,null]],"hub":{"1":[[136,77,82],[256,136,114],[233,74,62],[375,180,61]],"2":[[301,152,155],[422,197,162],[277,149,124],[0,0,0]],"3":[[674,393,397],[273,133,116],[51,30,20],[2,2,1]],"4":[[6,2,4],[18,4,8],[29,17,12],[947,498,64]],"5":[[469,256,263],[350,161,160],[181,111,75],[0,0,0]],"6":[[359,211,217],[425,264,210],[216,125,70],[0,0,0]],"7":[[663,463,483],[279,176,171],[58,34,28],[0,0,0]],"8":[[351,252,251],[506,305,327],[141,94,86],[2,2,2]],"9":[[439,232,247],[317,159,155],[216,110,96],[28,18,12]],"10":[[406,291,274],[334,202,166],[169,56,42],[91,69,22]],"11":[[593,325,329],[344,152,163],[63,31,31],[0,0,0]],"12":[[166,65,59],[122,16,17],[240,43,10],[472,106,1]],"13":[[268,150,145],[356,167,136],[376,126,97],[0,0,0]],"14":[[459,293,298],[383,192,195],[158,89,64],[0,0,0]],"15":[[269,158,159],[253,124,102],[250,112,78],[228,122,48]],"16":[[320,107,121],[344,122,103],[336,157,107],[0,0,0]]},"articles_in_top":5973,"sources":[{"file":"component-00.csv","sha256":"ab6b638050db73d67b68b38a318d754e7638da4543dcc6a318aa5f9971401577"},{"file":"component-01.csv","sha256":"5dea08fcbd7b466d4c56fb66dd6c5da73cf1906d231d6a5bb557f91c9013cb5c"},{"file":"component-02.csv","sha256":"60e6c8cc602a3db1f90c30cac64cacc1ce4f8c7bb64dd2aea9fce990e2d26e0a"},{"file":"component-03.csv","sha256":"2863593e3315fc56b81f13566d527f58d8d50dee2f909d681989a646f86c4eed"},{"file":"component-04.csv","sha256":"0346fa797d25380ee117b517a1cd486bf9e28bac4b8a03872f5b6694354c9540"},{"file":"component-05.csv","sha256":"1942226fb9b160310df51a3dcf106b1ac1dff7278b41e02c954de692843585c4"},{"file":"component-06.csv","sha256":"7a6ffb6053d38e37e95673cfb3dd9da3909aab61b0b0471888b6b7fe392d05e7"},{"file":"component-07.csv","sha256":"de06ebc280761c785eab55fc7b813414228872046dd0e4d0100167d4849220d9"},{"file":"component-08.csv","sha256":"13c767cfc563129b9d7d1b35c5395c49832d153933672a56baa501be9b46bada"},{"file":"component-09.csv","sha256":"77c1577527ec20709414d97b64d86a7327cc1dc3e22e5eeaf342c181759bcc1e"},{"file":"component-10.csv","sha256":"1ff202b35f11fc1f909fe2229a874b1df14f6792f9281bdf0cf5430cf75f27cd"},{"file":"component-11.csv","sha256":"056746fe7011690097e732ee424977cebc80f4562d1398bb34c364065b50d504"},{"file":"component-12.csv","sha256":"42bd1789bc992f7f9b35848feda92aa0d080e6240d27f704b87f2a10b28239c0"},{"file":"component-13.csv","sha256":"55a3e8033e60b2e350bdec2196d7876ede9733e662781b86fb183bec40fcdc33"},{"file":"component-14.csv","sha256":"3e4a983ff6141d6b9554869c14521cf54cf389f83674e1d28c3442c63d8674ae"},{"file":"component-15.csv","sha256":"36af59ea3a980a8485c1383e6c608f4d56b3b6f88d53aeee609d9a4e4e688ab1"}],"aggregation":"max","resample":[1]}</script>
+<script id="bytes" type="application/json">{"data/cluster-01.json":47929,"data/cluster-02.json":48094,"data/cluster-03.json":55341,"data/cluster-04.json":46456,"data/cluster-05.json":56434,"data/cluster-06.json":52794,"data/cluster-07.json":57511,"data/cluster-08.json":56801,"data/cluster-09.json":55078,"data/cluster-10.json":52716,"data/cluster-11.json":58940,"data/cluster-12.json":69600,"data/cluster-13.json":55909,"data/cluster-14.json":56815,"data/cluster-15.json":53305,"data/cluster-16.json":55081,"data/degree.json":153008,"pairs/emb-00.bin":1536000,"pairs/emb-01.bin":1536000,"pairs/emb-02.bin":1536000,"pairs/emb-03.bin":1536000,"pairs/emb-04.bin":1536000,"pairs/emb-05.bin":1536000,"pairs/emb-06.bin":1536000,"pairs/emb-07.bin":1536000,"pairs/emb-08.bin":1536000,"pairs/emb-09.bin":1536000,"pairs/emb-10.bin":1536000,"pairs/emb-11.bin":1536000,"pairs/emb-12.bin":1536000,"pairs/emb-13.bin":1536000,"pairs/emb-14.bin":1536000,"pairs/emb-15.bin":1536000,"pairs/emb-16.bin":1536000,"pairs/emb-17.bin":397824,"pairs/in-a.bin":8836608,"pairs/in-n.bin":1104576,"pairs/links-off.bin":69040,"pairs/links-tgt.bin":471652,"pairs/meta.json":2700,"pairs/ops.bin":786432,"pairs/titles.json":380039}</script>
+<script>
+(function () {
+  "use strict";
+  var META = JSON.parse(document.getElementById("meta").textContent);
+  // 載せるクラスタの番号（P-28 は 1〜16、改良版はクラスタ 0 も含む 0〜16）
+  // 各ファイルのバイト数（build.py の stamp_sizes が書く）。読み込む量の表示に使う。
+  var BYTES = JSON.parse(document.getElementById("bytes").textContent) || {};
+  function bytesOf(names) { return names.reduce(function (a, n) { return a + (BYTES[n] || 0); }, 0); }
+  function mb(n) { return (n / 1048576).toFixed(n < 9.5 * 1048576 ? 1 : 0); }
+  // 初回に読み込む量：記事から探す＝上位対の一覧と次数、2 記事＝記事名・変換・リンクと 2 記事分の文書ベクトル。
+  function loadSize(kind) {
+    var names = Object.keys(BYTES);
+    if (kind === "article") return bytesOf(names.filter(function (n) { return n.indexOf("data/") === 0; }));
+    if (kind === "full") return bytesOf(names.filter(function (n) { return n.indexOf("pairs/") === 0 && n !== "pairs/meta.json"; }));
+    return bytesOf(["pairs/titles.json", "pairs/ops.bin", "pairs/links-off.bin", "pairs/links-tgt.bin"]) + 2 * (BYTES["pairs/emb-00.bin"] || 0);
+  }
+  // 読み込みの進み具合。読み込み中は、表示中の機能の状態欄に「読み込み中… 読んだ量 / 読む量 MB」を出す。
+  var NET = { files: {}, wrote: null, frame: 0 };
+  var STATUS_OF = { clusters: "status", article: "art-status", pair: "pair-status" };
+  function netDraw() {
+    NET.frame = 0;
+    var names = Object.keys(NET.files), node = $(STATUS_OF[currentTab] || "");
+    if (!node) return;
+    if (names.length === 0) {
+      if (NET.wrote !== null && node.textContent === NET.wrote) node.textContent = "";
+      NET.wrote = null;
+      return;
+    }
+    var got = 0, all = 0;
+    names.forEach(function (n) { got += NET.files[n].loaded; all += Math.max(NET.files[n].total, NET.files[n].loaded); });
+    NET.wrote = t("loading_mb", mb(got), mb(all));
+    node.textContent = NET.wrote;
+  }
+  function netChanged() { if (!NET.frame) NET.frame = (window.requestAnimationFrame || setTimeout)(netDraw); }
+  // 進み具合を数えながら読む。type が "json" なら JSON を、それ以外は ArrayBuffer を返す。
+  function fetchTracked(path, type) {
+    var rec = { loaded: 0, total: BYTES[path] || 0 }, done = false;
+    NET.files[path] = rec;
+    netChanged();
+    function finish() {
+      if (done) return;
+      done = true;
+      // 同時に読んでいるものがすべて終わるまでは、読み終えたファイルも分母と分子に残す
+      // （残すと分母が途中で縮まない）。
+      rec.done = true;
+      rec.loaded = Math.max(rec.loaded, rec.total);
+      var names = Object.keys(NET.files);
+      if (names.every(function (n) { return NET.files[n].done; })) { NET.files = {}; netDraw(); } else netChanged();
+    }
+    return fetch(path).then(function (r) {
+      if (!r.ok) throw new Error(path.split("/").pop() + " (" + r.status + ")");
+      if (!r.body || !r.body.getReader) return r.arrayBuffer();
+      var reader = r.body.getReader(), chunks = [], got = 0;
+      function pump() {
+        return reader.read().then(function (x) {
+          if (x.done) {
+            var buf = new Uint8Array(got), o = 0;
+            chunks.forEach(function (c) { buf.set(c, o); o += c.length; });
+            return buf.buffer;
+          }
+          chunks.push(x.value);
+          got += x.value.length;
+          rec.loaded = got;
+          netChanged();
+          return pump();
+        });
+      }
+      return pump();
+    }).then(function (buf) {
+      finish();
+      return type === "json" ? JSON.parse(new TextDecoder().decode(buf)) : buf;
+    }, function (err) { finish(); throw err; });
+  }
+  var OPS = Object.keys(META.operators).map(Number).sort(function (a, b) { return a - b; });
+  var PAGE = 50;
+  try { var savedPage = Number(localStorage.getItem("p28-per-page")); if ([20, 50, 100, 1000].indexOf(savedPage) >= 0) PAGE = savedPage; } catch (e) { /* 保存できない環境では既定値 */ }
+  var I18N = {
+    ja: {
+      home: "← P-28 トップ", lang_btn: "English", badge: "じんもんこん2026 ポスター P-28 補足資料",
+      title: "Wikipedia リンクの16クラスタ",
+      h1: "Wikipedia 編集者はどのように記事をリンクするのか", h1sub: "文書ベクトルの線形変換に基づく有向リンクのモデル化と学習",
+      authors: "橋本 進（国立情報学研究所）・岡田 進之介（関西大学）・須田 永遠（名古屋大学）・大向 一輝（東京大学）",
+      about_h: "このページについて",
+      about_p: "英語版 Wikipedia（2026 年 1 月 1 日版）の哲学関連 17,259 記事・235,826 リンクについて、リンクをリンク元からリンク先への文書ベクトルの変換とみなし、16 個の変換（クラスタ）と各リンクの割り当てを関係ラベルなしで学習しました。",
+      q1: "学習した変換はどのような型に分かれるか", a1: "16 の変換を学習し、4 つの関係群に整理できた",
+      a1_1: "個々の変換は特定の主題領域の記事を主に結び付けたが、変換全体では主題領域を横断する 4 つの関係の型が見出せた",
+      a1_see: "確かめる：<a href=\"#clusters\">クラスタと上位対</a>",
+      q2: "その変換が予測する対は実際のリンクとどこまで一致するか", a2: "上位対の約半数は実際のリンクだったが、記事による偏りが観察された",
+      a2_1: "中心的な記事へのリンクは、どの関係群でも一方向になりやすかった",
+      a2_2: "フェミニズム関連の対は、予測されても実際にリンクがない割合が他より高かった",
+      a2_see: "確かめる：<a href=\"#clusters\">クラスタと上位対（実際のリンクの有無で絞り込む）</a>・<a href=\"#hub\">周縁から中心へ</a>・<a href=\"#article\">記事から探す</a>",
+      toc_aria: "このページの内容", toc_groups: "16 クラスタ", toc_viewer: "上位 1,000 件", toc_hub: "周縁から中心へ", toc_article: "記事から探す", toc_pair: "任意の 2 記事", toc_poster: "ポスター PDF",
+      tabs_aria: "機能", tab_overview: "概要", tab_clusters: "クラスタと上位対", tab_hub: "周縁から中心へ", tab_article: "記事から探す", tab_pair: "2 記事を調べる",
+      per_page: "表示件数", per_all: "すべて",
+      art_scope_aria: "対象", art_scope_top: "各クラスタの上位 1,000 件", art_scope_all: "全記事（約 {0} MB）",
+      art_link_aria: "リンク", link_all: "すべて", link_real: "実際のリンク", link_virtual: "仮想リンク", features_h: "機能", back_portal: "← 機能一覧",
+      ops_h: "四つの関係群と 16 個のクラスタ",
+      ops_p: "クラスタ名はポスター、解釈と例は論文の表 2〜5 によります。",
+      viewer_h: "クラスタごとの上位 1,000 件", cluster: "クラスタ", cluster_n: "クラスタ {0}",
+      q_ph: "記事名で絞り込む", q_aria: "記事名で絞り込む", filters_aria: "実際のリンクの有無で絞り込む",
+      legend: "右の記号は英語版 Wikipedia 上の実際のリンク。同じ向き＝リンク元→リンク先、逆向き＝リンク先→リンク元。数字は評価値。",
+      f_all: "すべて", ex: "例：", ex_sep: "，", group_suffix: " 関係群", reciprocity: "相互リンク率 {0}",
+      links_h: "実際のリンク",
+      rec_stat: "相互リンク率 {0}",
+      conc_h: "リンク先の集中", conc_src_h: "リンク元の集中",
+      conc_p: "{0} 記事", conc_tie: "（ほか {1} 記事が {0} 件でタイ）",
+      conc_meter: "{0} 件", conc_fwd: "うち同じ向きのリンクあり {0} 件",
+      target_chip: "リンク先：{0} ×", target_clear: "リンク先の絞り込みを解除",
+      source_chip: "リンク元：{0} ×", source_clear: "リンク元の絞り込みを解除",
+      showing: "クラスタ {0}：{1} 件中 {2} 件を表示", none_match: "条件に合う記事対はありません。",
+      more: "さらに {0} 件を表示（残り {1} 件）", loading: "読み込み中…", load_fail: "データを読み込めませんでした：{0}",
+      score_title: "評価値（コサイン類似度）", link_title: "実際のリンク：{0}", from: "から",
+      hub_h: "リンクは周縁から中心へ向かう",
+      hub_p: "上位対 16,000 件について、リンク先が上位対のリンク先として現れた回数ごとに、実際にリンクがある割合を示します。",
+      hub_sel: "対象", hub_all: "すべてのクラスタ（ポスターの図）", hub_group: "関係群：{0}",
+      same_dir: "同じ向き", rev_dir: "逆向き",
+      hub_y: "上位対のうち実際にリンクがある割合", hub_x: "上位対においてリンク先として現れた回数",
+      bin: "{0}–{1} 回", bin_open: "{0} 回以上", n_rows: "{0} 件",
+      hub_note: "件数が 30 件未満の区分は薄く表示しています。",
+      th_bin: "回数の区分", th_n: "上位対", th_fwd: "同じ向き", th_rev: "逆向き",
+      art_h: "記事から探す",
+      art_label: "記事", art_ph: "英語版の記事名（例：Immanuel Kant）",
+      art_ops: "クラスタごとの件数（出 / 入）",
+      art_out: "リンク元として（{0} 件）", art_in: "リンク先として（{0} 件）",
+      art_none_all: "この記事名は見つかりません。",
+      art_not_top: "「{0}」は、どのクラスタの上位 1,000 件にも入っていません。",
+      art_go_all: "全記事を相手に計算する（約 {0} MB を読み込みます）",
+      art_rank: "{0} 位", art_wiki: "Wikipedia で開く",
+      pair_h: "任意の 2 記事を調べる",
+      src: "リンク元", tgt: "リンク先", pa_ph: "英語版の記事名（例：Platonism）", pb_ph: "英語版の記事名（例：Plato）", swap: "⇅ 入れ替え",
+      not_found: "「{0}」という記事は、このページの 17,259 記事（英語版 Wikipedia の哲学関連記事）にありません。",
+      nf_pick: "候補から選んでください。", nf_none: "別の記事名で探してください。",
+      loading_mb: "読み込み中… {0} / {1} MB",
+      feat_clusters: "クラスタごとに解釈と例を示し、評価値の高い記事対 1,000 件と実際のリンクの有無を一覧にする。記事名や実際のリンクの有無で絞り込める",
+      feat_hub: "上位対のうち実際にリンクがある割合を、リンク先が上位対に現れる回数ごとに示す。中心的な記事へのリンクほど一方向になりやすいことを確かめられる",
+      feat_article: "記事を 1 つ選び、その記事がリンク元またはリンク先として入っている上位対をクラスタごとに一覧にする（初回に約 {0} MB を読み込む）。上位対にない記事は、ボタンを押すと全記事を相手に計算する（さらに約 {1} MB を読み込む）",
+      feat_pair: "2 つの記事を選び、クラスタごとの評価値と評価値が最大のクラスタ、実際のリンクの有無をこの端末の中で計算する（初回に約 {0} MB を読み込む）",
+      p_same: "同じ記事どうしの対は対象外です。", p_calc: "計算しています…", p_fail: "読み込みに失敗しました：{0}",
+      p_score: "評価値", p_best: "評価値が最大のクラスタ",
+      p_in: "上位 1,000 件内（1,000 位 {0}）",
+      p_out: "上位 1,000 件外（1,000 位 {0}）",
+      p_link: "実際のリンク：", p_rev: "逆向き（{0} → {1}）の評価値 {2}（クラスタ {3}）", p_bars: "クラスタごとの評価値",
+      notes_h: "評価値と一覧",
+      note4: "実際のリンクがない上位対は、リンクの抜けや正しい推薦を意味するとは限りません。モデルが他の対と似ていると見た対です。",
+      src_h: "出典と権利",
+      src_p1: "記事名とリンク：英語版 Wikipedia（2026 年 1 月 1 日版、<a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.ja\" rel=\"noopener\">CC BY-SA 4.0</a>）",
+      src_p2: "文書ベクトルには all-mpnet-base-v2（sentence-transformers）を用いました。評価値とクラスタの割り当ては、本研究で計算したものです。",
+      paper_h: "論文",
+      cite: "橋本 進・岡田 進之介・須田 永遠・大向 一輝：Wikipedia 編集者はどのように記事をリンクするのか：文書ベクトルの線形変換に基づく有向リンクのモデル化と学習，じんもんこん2026（人文科学とコンピュータシンポジウム）論文集（2026）．",
+      ack_h: "謝辞",
+      ack: "本研究は JSPS 科研費 JP24K17472，MEXT 科研費 AI for Science 萌芽的挑戦研究創出事業（SPReAD）JPMXP1726307005，および村田学術振興・教育財団第 42 回研究助成の助成を受けたものです．",
+      foot: "データ: クラスタごとの上位 1,000 件（K = 16、r = 8、λ = 10、Max 集約）。各ファイルの SHA-256 は", foot_link: "こちら",
+      st: [["·", "なし", "どちらもなし"], ["→", "同じ向き", "同じ向きのみ"], ["←", "逆向き", "逆向きのみ"], ["⇄", "両方向", "両方向"]],
+      f_labels: ["· なし", "→ 同じ向きのみ", "← 逆向きのみ", "⇄ 両方向"]
+    },
+    en: {
+      home: "← P-28 home", lang_btn: "日本語", badge: "JinMonCom 2026 · Poster P-28 · Supplementary material",
+      title: "Sixteen clusters of Wikipedia links",
+      h1: "How do Wikipedia editors link articles?", h1sub: "Modeling and learning directed links based on linear transformations of document vectors",
+      authors: "Susumu Hashimoto (National Institute of Informatics), Shinnosuke Okada (Kansai University), Towa Suda (Nagoya University), Ikki Ohmukai (The University of Tokyo)",
+      about_h: "About this page",
+      about_p: "For 17,259 philosophy-related articles and 235,826 links in English Wikipedia (1 January 2026), we treated each link as a transformation of document vectors from source to target and learned, without relation labels, 16 transformations (clusters) and the assignment of each link.",
+      q1: "Into what types do the learned transformations fall?", a1: "We learned 16 transformations and organized them into four relation groups",
+      a1_1: "Each transformation mainly connected articles in a particular subject area, but across all transformations we found four types of relation that cut across subject areas",
+      a1_see: "Check it: <a href=\"#clusters\">Clusters and top pairs</a>",
+      q2: "How far do the pairs predicted by the transformations match actual links?", a2: "About half of the top pairs were actual links, but we observed biases depending on the articles",
+      a2_1: "Links to central articles tended to be one-way in every relation group",
+      a2_2: "Feminism-related pairs were predicted without an actual link more often than other pairs",
+      a2_see: "Check it: <a href=\"#clusters\">Clusters and top pairs (filter by actual links)</a> · <a href=\"#hub\">Periphery to center</a> · <a href=\"#article\">Look up an article</a>",
+      toc_aria: "Contents of this page", toc_groups: "16 clusters", toc_viewer: "Top 1,000 pairs", toc_hub: "Periphery to center", toc_article: "Look up an article", toc_pair: "Any two articles", toc_poster: "Poster PDF",
+      tabs_aria: "Features", tab_overview: "Overview", tab_clusters: "Clusters and top pairs", tab_hub: "Periphery to center", tab_article: "Look up an article", tab_pair: "Score two articles",
+      per_page: "Per page", per_all: "All",
+      art_scope_aria: "Scope", art_scope_top: "Top 1,000 per cluster", art_scope_all: "All articles (about {0} MB)",
+      art_link_aria: "Links", link_all: "All", link_real: "Actual links", link_virtual: "Virtual links", features_h: "Features", back_portal: "← All features",
+      ops_h: "Four relation groups and 16 clusters",
+      ops_p: "Cluster names follow the poster; interpretations and examples follow Tables 2–5 of the paper.",
+      viewer_h: "Top 1,000 pairs per cluster", cluster: "Cluster", cluster_n: "Cluster {0}",
+      q_ph: "Filter by article title", q_aria: "Filter by article title", filters_aria: "Filter by actual links",
+      legend: "The mark on the right shows the actual link on English Wikipedia. Same = source → target; reverse = target → source. The number is the score.",
+      f_all: "All", ex: "e.g. ", ex_sep: "; ", group_suffix: " group", reciprocity: "reciprocity {0}",
+      links_h: "Actual links",
+      rec_stat: "Reciprocity {0}",
+      conc_h: "Concentration of targets", conc_src_h: "Concentration of sources",
+      conc_p: "{0} articles", conc_tie: "({1} more articles tied at {0})",
+      conc_meter: "{0}", conc_fwd: "{0} of them linked in the same direction",
+      target_chip: "Target: {0} ×", target_clear: "Clear the target filter",
+      source_chip: "Source: {0} ×", source_clear: "Clear the source filter",
+      showing: "Cluster {0}: showing {2} of {1}", none_match: "No pairs match.",
+      more: "Show {0} more ({1} left)", loading: "Loading…", load_fail: "Could not load data: {0}",
+      score_title: "Score (cosine similarity)", link_title: "Actual link: {0}", from: "to",
+      hub_h: "Links run from the periphery to the center",
+      hub_p: "Share of the 16,000 top pairs that are actually linked, by how many times the target appears as a target among the top pairs.",
+      hub_sel: "Scope", hub_all: "All clusters (poster figure)", hub_group: "Group: {0}",
+      same_dir: "Same direction", rev_dir: "Reverse direction",
+      hub_y: "Share of top pairs actually linked", hub_x: "Times the article appears as a target among top pairs",
+      bin: "{0}–{1} times", bin_open: "{0}+ times", n_rows: "{0} pairs",
+      hub_note: "Bins with fewer than 30 pairs are drawn faintly.",
+      th_bin: "Bin", th_n: "Top pairs", th_fwd: "Same", th_rev: "Reverse",
+      art_h: "Look up an article",
+      art_label: "Article", art_ph: "English Wikipedia title (e.g. Immanuel Kant)",
+      art_ops: "Pairs per cluster (out / in)",
+      art_out: "As source ({0})", art_in: "As target ({0})",
+      art_none_all: "No article with this title.",
+      art_not_top: "“{0}” is not in the top 1,000 pairs of any cluster.",
+      art_go_all: "Compute against all articles (loads about {0} MB)",
+      art_rank: "#{0}", art_wiki: "Open on Wikipedia",
+      art_more: "Show all ({0})",
+      pair_h: "Score any two articles",
+      src: "Source", tgt: "Target", pa_ph: "English Wikipedia title (e.g. Platonism)", pb_ph: "English Wikipedia title (e.g. Plato)", swap: "⇅ Swap",
+      not_found: "“{0}” is not among the 17,259 articles on this page (philosophy-related articles in English Wikipedia). ",
+      nf_pick: "Choose one of the suggestions.", nf_none: "Try another title.",
+      loading_mb: "Loading… {0} / {1} MB",
+      feat_clusters: "Each cluster's interpretation and examples, with its 1,000 highest-scoring article pairs and whether each pair is actually linked; filter by title or by link",
+      feat_hub: "Among the top pairs, the share actually linked, by how often the target appears among top pairs: links to central articles tend to be one-way",
+      feat_article: "Pick one article to list, by cluster, the top pairs it appears in as source or target (first use loads about {0} MB); for an article outside the top pairs, a button scores it against all articles (loads about {1} MB more)",
+      feat_pair: "Pick two articles to compute on this device the score of every cluster, the highest-scoring cluster and whether the pair is actually linked (first use loads about {0} MB)",
+      p_same: "A pair of the same article is out of scope.", p_calc: "Computing…", p_fail: "Loading failed: {0}",
+      p_score: "Score", p_best: "Cluster with the highest score",
+      p_in: "In the top 1,000 (rank 1,000: {0})",
+      p_out: "Not in the top 1,000 (rank 1,000: {0})",
+      p_link: "Actual link: ", p_rev: "Reverse pair ({0} → {1}) score {2} (cluster {3})", p_bars: "Score per cluster",
+      notes_h: "Scores and lists",
+      note4: "A top pair without an actual link is not necessarily a missing link or a correct recommendation; it is a pair the model finds similar to others.",
+      src_h: "Sources and rights",
+      src_p1: "Article titles and links: English Wikipedia (1 January 2026, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\" rel=\"noopener\">CC BY-SA 4.0</a>)",
+      src_p2: "Document vectors were computed with all-mpnet-base-v2 (sentence-transformers). Scores and cluster assignments were computed in this study.",
+      paper_h: "Paper",
+      cite: "Hashimoto, S., Okada, S., Suda, T. and Ohmukai, I. (2026). How do Wikipedia editors link articles? Modeling and learning directed links based on linear transformations of document vectors [in Japanese]. Proceedings of the Computers and the Humanities Symposium (JinMonCom 2026).",
+      ack_h: "Acknowledgments",
+      ack: "This work was supported by JSPS KAKENHI JP24K17472, MEXT KAKENHI AI for Science (SPReAD) JPMXP1726307005, and the 42nd research grant of the Murata Science and Education Foundation.",
+      foot: "Data: top 1,000 pairs per cluster (K = 16, r = 8, λ = 10, Max aggregation). SHA-256 of each file:", foot_link: "show",
+      st: [["·", "None", "No link either way"], ["→", "Same", "Same direction only"], ["←", "Reverse", "Reverse direction only"], ["⇄", "Both", "Both directions"]],
+      f_labels: ["· None", "→ Same only", "← Reverse only", "⇄ Both"]
+    }
+  };
+  // 改良版モデルのページ（META.variant = "dh"）で上書きする文言。
+  var VARIANT_I18N = {
+    dh: {
+      ja: {
+        title: "改良版モデルの17クラスタ",
+        badge: "じんもんこん2026 P-28 のモデルの改良版",
+        h1: "英語版 Wikipedia は哲学の記事をどう結び付けるか",
+        h1sub: "文書ベクトルの変換によるリンクのクラスタリング",
+        authors: "橋本 進（国立情報学研究所）・岡田 進之介（関西大学）・須田 永遠（名古屋大学）",
+        about_p: "じんもんこん2026 ポスター P-28 のモデルを改良したモデルで、英語版 Wikipedia（2026 年 1 月 1 日版）の哲学関連 17,259 記事・235,826 リンクから、16 個の変換（クラスタ）と各リンクの割り当てを学習した結果です。",
+        dh_diff_h: "P-28 のモデルとの違い",
+        dh_diff1: "リンク元を動かさない「クラスタ 0」を加え、どの変換にも当てはまらないリンクを引き受けさせた",
+        dh_diff2: "リンクに重みを付けた。各記事が出すリンクと受けるリンクの数だけから見たリンクの起こりやすさ p に対し、重みを √((1 − p) / p) に比例させ、Philosophy のような多くリンクされる記事へのリンクが学習を支配しないようにした",
+        dh_diff3: "正則化の強さ λ を選び直した（7.0 × 10⁻⁵。K = 16、r = 8 は P-28 と同じ）",
+        dh_diff4: "解は初期値で変わるので乱数の種を変えて 100 回当てはめ、ほかの当てはめに最も近い 1 回（代表の当てはめ）の結果をこのページに載せた",
+        dh_see: "じんもんこん2026 のポスターの結果は <a href=\"../explore/\">P-28 の結果のページ</a> にあります。",
+        toc_p28: "P-28 の結果",
+        ops_h: "16 個のクラスタ",
+        ops_p: "クラスタ名は生成 AI（Anthropic の Claude）の読みによる仮の名前です。",
+        ex: "上位の例：", group_suffix: "",
+        hub_all: "すべてのクラスタ",
+        feat_clusters: "クラスタごとに仮の名前と上位の例を示し、評価値の高い記事対 1,000 件と実際のリンクの有無を一覧にする。記事名や実際のリンクの有無で絞り込める",
+        feat_hub: "上位対のうち実際にリンクがある割合を、リンク先が上位対に現れる回数ごとに示す",
+        foot: "データ: 代表の当てはめ（K = 16、r = 8、λ = 7.0 × 10⁻⁵、リンクの重みあり）による全記事対の上位。各ファイルの SHA-256 は"
+      },
+      en: {
+        title: "Seventeen clusters of the revised model",
+        badge: "Revised version of the JinMonCom 2026 P-28 model",
+        h1: "How English Wikipedia connects philosophy articles", h1sub: "Clustering links by transformations of document vectors",
+        authors: "Susumu Hashimoto (National Institute of Informatics), Shinnosuke Okada (Kansai University), Towa Suda (Nagoya University)",
+        about_p: "Results of a revised version of the JinMonCom 2026 poster P-28 model, learned from 17,259 philosophy-related articles and 235,826 links in English Wikipedia (1 January 2026): 16 transformations (clusters) and the assignment of each link.",
+        dh_diff_h: "Differences from the P-28 model",
+        dh_diff1: "A “cluster 0” that leaves the source unchanged takes the links that no transformation fits",
+        dh_diff2: "Links are weighted: given the probability p of a link expected from the articles' numbers of outgoing and incoming links alone, the weight is proportional to √((1 − p) / p), so that links to heavily linked articles such as Philosophy do not dominate the fit",
+        dh_diff3: "The regularization strength λ was re-selected (7.0 × 10⁻⁵; K = 16 and r = 8 as in P-28)",
+        dh_diff4: "Because the solution depends on the starting point, the model was fitted 100 times with different seeds; this page shows the fit closest to the others (the representative fit)",
+        dh_see: "The results of the JinMonCom 2026 poster are on <a href=\"../explore/\">the P-28 results page</a>.",
+        toc_p28: "P-28 results",
+        ops_h: "16 clusters",
+        ops_p: "Cluster names are provisional, based on a reading by a generative AI (Anthropic’s Claude).",
+        ex: "Top examples: ", group_suffix: "",
+        hub_all: "All clusters",
+        feat_clusters: "Each cluster's provisional name and top examples, with its 1,000 highest-scoring article pairs and whether each pair is actually linked; filter by title or by link",
+        feat_hub: "Among the top pairs, the share actually linked, by how often the target appears among top pairs",
+        foot: "Data: top pairs over all article pairs under the representative fit (K = 16, r = 8, λ = 7.0 × 10⁻⁵, weighted links). SHA-256 of each file:"
+      }
+    }
+  };
+
+  // ── 言語
+  function initialLang() {
+    var m = /[?&]lang=(ja|en)\b/.exec(location.search);
+    if (m) return m[1];
+    try { var saved = localStorage.getItem("p28-lang"); if (saved === "ja" || saved === "en") return saved; } catch (e) { /* 保存できない環境 */ }
+    return /^ja\b/i.test(navigator.language || "ja") ? "ja" : "en";
+  }
+  var LANG = initialLang();
+  var langListeners = [];
+  var VARIANT = META.variant || "p28";
+  // ── モデルの説明（「モデル」のページ）。P-28 は論文 3・4 章、改良版は実行の設定（start.json・stage.json）による。
+  var M = {
+    xu: "<i>x</i><sub><i>u</i></sub>", xv: "<i>x</i><sub><i>v</i></sub>", Ak: "<i>A</i><sub><i>k</i></sub>"
+  };
+  var MODEL_TEXT = {
+    p28: {
+      ja: {
+        tab_model: "モデル",
+        model_fig: "1 つの変換でも、移動はリンク元ごとに異なる（白丸＝予測、黒丸＝実際のリンク先）。",
+        feat_model: "リンクを文書ベクトルの変換として表すモデルと、その学習の手順・設定・評価値の計算を説明する",
+        model_a:
+          "<h2>リンクを変換として表す</h2>" +
+          "<p>記事 <i>u</i> の文書ベクトルを " + M.xu + " と書きます。文書ベクトルは、記事のタイトルと本文を文埋め込みモデル all-mpnet-base-v2 で 768 次元のベクトルにし、長さを 1 にそろえたものです。本文は 256 WordPiece ずつ、32 WordPiece 重ねて区切って変換し、平均しました。</p>" +
+          "<p>記事 <i>u</i> から記事 <i>v</i> へのリンクを、<i>u</i> のベクトルを <i>v</i> のベクトルへ移す変換で表します。変換 <i>k</i> はベクトル <i>x</i> を <i>x</i> + " + M.Ak + "<i>x</i> に移します。" + M.Ak + " は 768 × 768 の行列なので、移動 " + M.Ak + "<i>x</i> はリンク元によって向きも大きさも変わります。</p>" +
+          "<p class=\"formula\">" + M.xv + " ≈ " + M.xu + " + " + M.Ak + M.xu + "</p>",
+        model_b:
+          "<p>変換を <i>K</i> 個用意し、各リンクをどれか 1 つに割り当てます。同じ変換に割り当てられたリンクのまとまりが「クラスタ」です。リンクの関係のラベルは与えず、文書ベクトルと実際のリンクだけから、変換と割り当てを同時に学習します。</p>" +
+          "<h2>学習</h2>" +
+          "<p>学習に使うリンクの集合を <i>E</i>、リンク (<i>u</i>, <i>v</i>) の割り当て先を <i>z</i><sub><i>uv</i></sub> として、次の値を最小にします。</p>" +
+          "<p class=\"formula\">Σ<sub>(<i>u</i>, <i>v</i>) ∈ <i>E</i></sub> ‖" + M.xv + " − " + M.xu + " − <i>A</i><sub><i>z</i><sub><i>uv</i></sub></sub>" + M.xu + "‖² + <i>λ</i> Σ<sub><i>k</i></sub> ‖" + M.Ak + "‖<sub>F</sub>²<br>ただし rank(" + M.Ak + ") ≤ <i>r</i></p>" +
+          "<p>第 1 項は、変換が予測したベクトルと実際のリンク先のベクトルのずれです。第 2 項は行列の成分の二乗和で、<i>λ</i> が大きいほど変換は小さな移動になります。ランクの上限 <i>r</i> は、各変換が記事を動かせる方向を <i>r</i> 個までに限ります。この問題は厳密には解けないので、次の手順で近似的に解きます。</p>" +
+          "<ol class=\"steps\">" +
+          "<li><b>初期化</b>：リンク元からリンク先へのベクトルの差 " + M.xv + " − " + M.xu + " を k-means++ で <i>K</i> 群に分け、最初の割り当てにする</li>" +
+          "<li><b>変換の推定</b>：割り当てを固定し、クラスタごとにランク制約付きの Ridge 回帰で " + M.Ak + " を求める（厳密解が得られる）</li>" +
+          "<li><b>割り当ての更新</b>：変換を固定し、各リンクを、予測のずれが最も小さい変換に割り当て直す</li>" +
+          "<li>2 と 3 を、割り当てが変わらなくなるまで、または 100 回まで繰り返す</li>" +
+          "</ol>" +
+          "<h2>設定</h2>" +
+          "<table class=\"kv\">" +
+          "<tr><th>データ</th><td>英語版 Wikipedia（2026 年 1 月 1 日版）の哲学関連 17,259 記事と、そのあいだのリンク 235,826 本</td></tr>" +
+          "<tr><th>学習に使ったリンク</th><td>無作為に選んだ 70%（165,078 本）。残りは設定の選択に 15%、乱数の種の選択に 15% を使用（互いに逆向きのリンクは同じ組に入れた）</td></tr>" +
+          "<tr><th>変換の数 <i>K</i></th><td>16</td></tr>" +
+          "<tr><th>ランクの上限 <i>r</i></th><td>8</td></tr>" +
+          "<tr><th>正則化の強さ <i>λ</i></th><td>10</td></tr>" +
+          "</table>" +
+          "<h2>このサイトの評価値</h2>" +
+          "<p>記事 <i>u</i> から記事 <i>v</i> への変換 <i>k</i> の評価値は、変換で写したリンク元のベクトルとリンク先のベクトルのコサイン類似度です。記事対の評価値は 16 個の変換のうちの最大値で、その最大を与える変換のクラスタに記事対を割り当てます。</p>" +
+          "<p class=\"formula\"><i>c</i><sub><i>k</i></sub>(<i>u</i>, <i>v</i>) = cos(" + M.xu + " + " + M.Ak + M.xu + ", " + M.xv + ")<br><i>S</i><sub>max</sub>(<i>u</i>, <i>v</i>) = max<sub><i>k</i></sub> <i>c</i><sub><i>k</i></sub>(<i>u</i>, <i>v</i>)</p>" +
+          "<p>全 17,259 記事の有向記事対 297,855,822 件をこうして割り当て、クラスタごとに評価値の上位 1,000 件を載せています。</p>" +
+          "<p class=\"see\"><a href=\"../revised/#model\">改良版モデルの説明</a></p>"
+      },
+      en: {
+        tab_model: "Model",
+        model_fig: "One transformation moves each source differently (open circle: prediction; filled circle: actual target).",
+        feat_model: "How links are modelled as transformations of document vectors, and how the model was trained, configured and scored",
+        model_a:
+          "<h2>Links as transformations</h2>" +
+          "<p>Write " + M.xu + " for the document vector of article <i>u</i>. Each article’s title and body are encoded with the sentence-embedding model all-mpnet-base-v2 into a 768-dimensional vector of length 1. The body is split into pieces of 256 WordPieces overlapping by 32, and the piece vectors are averaged.</p>" +
+          "<p>A link from article <i>u</i> to article <i>v</i> is represented by a transformation that moves the vector of <i>u</i> to the vector of <i>v</i>. Transformation <i>k</i> maps a vector <i>x</i> to <i>x</i> + " + M.Ak + "<i>x</i>. Because " + M.Ak + " is a 768 × 768 matrix, the move " + M.Ak + "<i>x</i> changes in direction and size with the source.</p>" +
+          "<p class=\"formula\">" + M.xv + " ≈ " + M.xu + " + " + M.Ak + M.xu + "</p>",
+        model_b:
+          "<p>There are <i>K</i> transformations, and each link is assigned to one of them. The links assigned to the same transformation form a “cluster”. No relation labels are given: the transformations and the assignment are learned together from the document vectors and the actual links alone.</p>" +
+          "<h2>Training</h2>" +
+          "<p>With <i>E</i> the set of training links and <i>z</i><sub><i>uv</i></sub> the transformation assigned to link (<i>u</i>, <i>v</i>), the model minimises</p>" +
+          "<p class=\"formula\">Σ<sub>(<i>u</i>, <i>v</i>) ∈ <i>E</i></sub> ‖" + M.xv + " − " + M.xu + " − <i>A</i><sub><i>z</i><sub><i>uv</i></sub></sub>" + M.xu + "‖² + <i>λ</i> Σ<sub><i>k</i></sub> ‖" + M.Ak + "‖<sub>F</sub>²<br>subject to rank(" + M.Ak + ") ≤ <i>r</i></p>" +
+          "<p>The first term is the gap between the predicted vector and the actual target vector. The second term is the sum of squared matrix entries; the larger <i>λ</i>, the smaller the moves. The rank limit <i>r</i> allows each transformation to move articles in at most <i>r</i> directions. The problem cannot be solved exactly, so it is solved approximately as follows.</p>" +
+          "<ol class=\"steps\">" +
+          "<li><b>Start</b>: cluster the source-to-target differences " + M.xv + " − " + M.xu + " into <i>K</i> groups with k-means++ and use them as the first assignment</li>" +
+          "<li><b>Fit the transformations</b>: with the assignment fixed, fit each " + M.Ak + " by rank-constrained ridge regression on its cluster (solved exactly)</li>" +
+          "<li><b>Reassign</b>: with the transformations fixed, move each link to the transformation with the smallest gap</li>" +
+          "<li>Repeat 2 and 3 until the assignment stops changing, or at most 100 times</li>" +
+          "</ol>" +
+          "<h2>Settings</h2>" +
+          "<table class=\"kv\">" +
+          "<tr><th>Data</th><td>17,259 philosophy-related articles in English Wikipedia (1 January 2026) and the 235,826 links among them</td></tr>" +
+          "<tr><th>Training links</th><td>A random 70% (165,078 links); of the rest, 15% for choosing the settings and 15% for choosing the random seed (links in opposite directions were kept in the same part)</td></tr>" +
+          "<tr><th>Transformations <i>K</i></th><td>16</td></tr>" +
+          "<tr><th>Rank limit <i>r</i></th><td>8</td></tr>" +
+          "<tr><th>Regularisation <i>λ</i></th><td>10</td></tr>" +
+          "</table>" +
+          "<h2>Scores on this site</h2>" +
+          "<p>The score of transformation <i>k</i> for a pair from article <i>u</i> to article <i>v</i> is the cosine similarity between the transformed source vector and the target vector. The score of the pair is the maximum over the 16 transformations, and the pair is assigned to the cluster of the transformation that gives it.</p>" +
+          "<p class=\"formula\"><i>c</i><sub><i>k</i></sub>(<i>u</i>, <i>v</i>) = cos(" + M.xu + " + " + M.Ak + M.xu + ", " + M.xv + ")<br><i>S</i><sub>max</sub>(<i>u</i>, <i>v</i>) = max<sub><i>k</i></sub> <i>c</i><sub><i>k</i></sub>(<i>u</i>, <i>v</i>)</p>" +
+          "<p>All 297,855,822 directed pairs among the 17,259 articles are assigned this way, and the top 1,000 pairs of each cluster are listed.</p>" +
+          "<p class=\"see\"><a href=\"../revised/#model\">The revised model</a></p>"
+      }
+    },
+    dh: {
+      ja: {
+        tab_model: "モデル",
+        feat_model: "P-28 のモデルからの変更点（リンクの重み・クラスタ 0・100 回の当てはめ）と、学習の手順・設定・評価値の計算を説明する",
+        model_a:
+          "<h2>P-28 のモデルとの違い</h2>" +
+          "<table class=\"cmp\">" +
+          "<tr><th></th><th>P-28</th><th>改良版</th></tr>" +
+          "<tr><th>リンクの重み</th><td>なし（すべて同じ）</td><td>ピアソン残差に比例</td></tr>" +
+          "<tr><th>クラスタ 0</th><td>なし</td><td>あり（リンク元を動かさない）</td></tr>" +
+          "<tr><th>学習に使ったリンク</th><td>70%</td><td>全リンク</td></tr>" +
+          "<tr><th><i>λ</i></th><td>10</td><td>7.0 × 10⁻⁵</td></tr>" +
+          "<tr><th>初期化</th><td>ベクトルの差を k-means++ で分ける</td><td>重み付きで選んだ 16 本のリンクから始める</td></tr>" +
+          "<tr><th>繰り返し</th><td>変わらなくなるまで（最大 100 回）</td><td>変わらなくなるまで</td></tr>" +
+          "<tr><th>載せた当てはめ</th><td>3 回のうち評価用リンクの MAP が最も高い 1 回</td><td>100 回のうち代表の 1 回</td></tr>" +
+          "<tr><th>記事対の評価値</th><td>16 個の変換の最大値</td><td>クラスタ 0 を含む 17 個の最大値</td></tr>" +
+          "</table>" +
+          "<h2>リンクを変換として表す</h2>" +
+          "<p>記事 <i>u</i> の文書ベクトルを " + M.xu + " と書きます。文書ベクトルは P-28 と同じもので、記事のタイトルと本文を文埋め込みモデル all-mpnet-base-v2 で 768 次元のベクトルにし、長さを 1 にそろえたものです。</p>" +
+          "<p>記事 <i>u</i> から記事 <i>v</i> へのリンクを、<i>u</i> のベクトルを <i>v</i> のベクトルへ移す変換で表します。変換 <i>k</i> はベクトル <i>x</i> を <i>x</i> + " + M.Ak + "<i>x</i> に移します。" + M.Ak + " は 768 × 768 の行列なので、移動 " + M.Ak + "<i>x</i> はリンク元によって向きも大きさも変わります。</p>" +
+          "<p class=\"formula\">" + M.xv + " ≈ " + M.xu + " + " + M.Ak + M.xu + "</p>",
+        model_b:
+          "<p>変換を 16 個用意し、各リンクをどれか 1 つに割り当てます。同じ変換に割り当てられたリンクのまとまりが「クラスタ」です。P-28 のモデルに加えて、リンク元を動かさない（<i>A</i><sub>0</sub> = 0）<b>クラスタ 0</b> を置き、どの変換にも当てはまらないリンクを引き受けさせます。</p>" +
+          "<h2>学習</h2>" +
+          "<p>リンク (<i>u</i>, <i>v</i>) の割り当て先を <i>z</i><sub><i>uv</i></sub> ∈ {0, 1, …, 16}、重みを <i>w</i><sub><i>uv</i></sub> として、次の値を最小にします。</p>" +
+          "<p class=\"formula\">Σ<sub>(<i>u</i>, <i>v</i>) ∈ <i>E</i></sub> <i>w</i><sub><i>uv</i></sub> ‖" + M.xv + " − " + M.xu + " − <i>A</i><sub><i>z</i><sub><i>uv</i></sub></sub>" + M.xu + "‖² + <i>λ</i> Σ<sub><i>k</i></sub> ‖" + M.Ak + "‖<sub>F</sub>²<br>ただし rank(" + M.Ak + ") ≤ <i>r</i>、<i>A</i><sub>0</sub> = 0</p>" +
+          "<p><b>リンクの重み</b>：各記事が出すリンクと受けるリンクの数だけを平均として保つ無作為なグラフ（有向の configuration model）で、リンク <i>u</i> → <i>v</i> が張られる確率を <i>p</i><sub><i>uv</i></sub> とし、重みをピアソン残差 √((1 − <i>p</i><sub><i>uv</i></sub>) / <i>p</i><sub><i>uv</i></sub>) に比例させます。重みの和は 1 にそろえます。<i>Philosophy</i> のように多くリンクされる記事へのリンクは重みが小さく、めったにリンクされない記事どうしのリンクは重みが大きくなるので、少数の中心的な記事へのリンクが学習を左右しにくくなります。</p>" +
+          "<ol class=\"steps\">" +
+          "<li><b>初期化</b>：重みと、まだ説明されていない誤差に比例する確率でリンクを 1 本ずつ 16 本選び、それぞれその 1 本に当てはめた変換から始める</li>" +
+          "<li><b>変換の推定</b>：割り当てを固定し、クラスタごとに重み付きのランク制約付き Ridge 回帰で " + M.Ak + " を求める</li>" +
+          "<li><b>割り当ての更新</b>：変換を固定し、各リンクを、クラスタ 0 も含めて予測のずれが最も小さいクラスタに割り当て直す</li>" +
+          "<li>2 と 3 を、割り当てが 1 本も変わらなくなるまで繰り返す（このページの当てはめは 131 回で止まった）</li>" +
+          "<li>乱数の種を変えて 100 回当てはめ、ほかの当てはめに最も近い 1 回をこのページに載せる</li>" +
+          "</ol>" +
+          "<h2>設定</h2>" +
+          "<table class=\"kv\">" +
+          "<tr><th>データ</th><td>P-28 と同じ 17,259 記事とリンク 235,826 本</td></tr>" +
+          "<tr><th>学習に使ったリンク</th><td>全リンク（<i>λ</i> を選ぶときだけ、リンクの 70% で当てはめ、残りのリンクで比べた）</td></tr>" +
+          "<tr><th>変換の数 <i>K</i></th><td>16（とクラスタ 0）</td></tr>" +
+          "<tr><th>ランクの上限 <i>r</i></th><td>8</td></tr>" +
+          "<tr><th>正則化の強さ <i>λ</i></th><td>7.0 × 10⁻⁵</td></tr>" +
+          "<tr><th><i>λ</i> の選び方</th><td>リンクの 70% で当てはめたモデルが、残りのリンクをどれだけ説明できるか</td></tr>" +
+          "<tr><th>当てはめの回数</th><td>100 回。このページはそのうちの代表の 1 回</td></tr>" +
+          "</table>" +
+          "<h2>このサイトの評価値</h2>" +
+          "<p>記事 <i>u</i> から記事 <i>v</i> への変換 <i>k</i> の評価値は、変換で写したリンク元のベクトルとリンク先のベクトルのコサイン類似度です。クラスタ 0 はリンク元を動かさないので、その評価値は 2 つの記事のベクトルのコサイン類似度です。記事対の評価値は、学習の割り当てと同じくクラスタ 0 も含めた 17 個のうちの最大値です。</p>" +
+          "<p class=\"formula\"><i>c</i><sub><i>k</i></sub>(<i>u</i>, <i>v</i>) = cos(" + M.xu + " + " + M.Ak + M.xu + ", " + M.xv + ")　（<i>A</i><sub>0</sub> = 0）<br><i>S</i><sub>max</sub>(<i>u</i>, <i>v</i>) = max<sub><i>k</i> = 0…16</sub> <i>c</i><sub><i>k</i></sub>(<i>u</i>, <i>v</i>)</p>" +
+          "<p>全 17,259 記事の有向記事対 297,855,822 件を最大値を与えるクラスタに割り当て、クラスタごとに評価値の上位 1,000 件を載せています。</p>" +
+          "<p class=\"see\"><a href=\"../explore/#model\">P-28 のモデルの説明</a></p>"
+      },
+      en: {
+        tab_model: "Model",
+        feat_model: "What changed from the P-28 model (link weights, cluster 0, 100 fits), and how the model was trained, configured and scored",
+        model_a:
+          "<h2>Differences from the P-28 model</h2>" +
+          "<table class=\"cmp\">" +
+          "<tr><th></th><th>P-28</th><th>Revised</th></tr>" +
+          "<tr><th>Link weights</th><td>None (all equal)</td><td>Proportional to the Pearson residual</td></tr>" +
+          "<tr><th>Cluster 0</th><td>None</td><td>Yes (leaves the source in place)</td></tr>" +
+          "<tr><th>Training links</th><td>70%</td><td>All</td></tr>" +
+          "<tr><th><i>λ</i></th><td>10</td><td>7.0 × 10⁻⁵</td></tr>" +
+          "<tr><th>Start</th><td>k-means++ on vector differences</td><td>16 links drawn by weight</td></tr>" +
+          "<tr><th>Rounds</th><td>Until no change (at most 100)</td><td>Until no change</td></tr>" +
+          "<tr><th>Fit shown</th><td>Best MAP on evaluation links among 3</td><td>Representative among 100</td></tr>" +
+          "<tr><th>Pair score</th><td>Maximum over the 16 transformations</td><td>Maximum over 17, cluster 0 included</td></tr>" +
+          "</table>" +
+          "<h2>Links as transformations</h2>" +
+          "<p>Write " + M.xu + " for the document vector of article <i>u</i>. The vectors are the same as in P-28: each article’s title and body encoded with the sentence-embedding model all-mpnet-base-v2 into a 768-dimensional vector of length 1.</p>" +
+          "<p>A link from article <i>u</i> to article <i>v</i> is represented by a transformation that moves the vector of <i>u</i> to the vector of <i>v</i>. Transformation <i>k</i> maps a vector <i>x</i> to <i>x</i> + " + M.Ak + "<i>x</i>. Because " + M.Ak + " is a 768 × 768 matrix, the move " + M.Ak + "<i>x</i> changes in direction and size with the source.</p>" +
+          "<p class=\"formula\">" + M.xv + " ≈ " + M.xu + " + " + M.Ak + M.xu + "</p>",
+        model_b:
+          "<p>There are 16 transformations, and each link is assigned to one of them. The links assigned to the same transformation form a “cluster”. In addition to the P-28 model there is a <b>cluster 0</b> that leaves the source where it is (<i>A</i><sub>0</sub> = 0) and takes the links that no transformation fits.</p>" +
+          "<h2>Training</h2>" +
+          "<p>With <i>z</i><sub><i>uv</i></sub> ∈ {0, 1, …, 16} the cluster of link (<i>u</i>, <i>v</i>) and <i>w</i><sub><i>uv</i></sub> its weight, the model minimises</p>" +
+          "<p class=\"formula\">Σ<sub>(<i>u</i>, <i>v</i>) ∈ <i>E</i></sub> <i>w</i><sub><i>uv</i></sub> ‖" + M.xv + " − " + M.xu + " − <i>A</i><sub><i>z</i><sub><i>uv</i></sub></sub>" + M.xu + "‖² + <i>λ</i> Σ<sub><i>k</i></sub> ‖" + M.Ak + "‖<sub>F</sub>²<br>subject to rank(" + M.Ak + ") ≤ <i>r</i>, <i>A</i><sub>0</sub> = 0</p>" +
+          "<p><b>Link weights</b>: let <i>p</i><sub><i>uv</i></sub> be the probability of a link <i>u</i> → <i>v</i> in a random graph that keeps, on average, only the number of links each article sends and receives (the directed configuration model). The weight is proportional to the Pearson residual √((1 − <i>p</i><sub><i>uv</i></sub>) / <i>p</i><sub><i>uv</i></sub>), and the weights sum to 1. Links to much-linked articles such as <i>Philosophy</i> get small weights and links between rarely linked articles get large ones, so links to a few central articles do not dominate the fit.</p>" +
+          "<ol class=\"steps\">" +
+          "<li><b>Start</b>: draw 16 links one by one, with probability proportional to the weight times the error not yet explained, and start each transformation from a fit to its single link</li>" +
+          "<li><b>Fit the transformations</b>: with the assignment fixed, fit each " + M.Ak + " by weighted rank-constrained ridge regression on its cluster</li>" +
+          "<li><b>Reassign</b>: with the transformations fixed, move each link to the cluster, cluster 0 included, with the smallest gap</li>" +
+          "<li>Repeat 2 and 3 until not a single link changes cluster (131 rounds for the fit on this page)</li>" +
+          "<li>Fit the model 100 times with different random seeds and show the fit closest to the others on this page</li>" +
+          "</ol>" +
+          "<h2>Settings</h2>" +
+          "<table class=\"kv\">" +
+          "<tr><th>Data</th><td>The same 17,259 articles and 235,826 links as in P-28</td></tr>" +
+          "<tr><th>Training links</th><td>All links (only when choosing <i>λ</i> was the model fitted on 70% of the links and compared on the rest)</td></tr>" +
+          "<tr><th>Transformations <i>K</i></th><td>16 (plus cluster 0)</td></tr>" +
+          "<tr><th>Rank limit <i>r</i></th><td>8</td></tr>" +
+          "<tr><th>Regularisation <i>λ</i></th><td>7.0 × 10⁻⁵</td></tr>" +
+          "<tr><th>Choice of <i>λ</i></th><td>How much of the remaining links a model fitted on 70% of the links explains</td></tr>" +
+          "<tr><th>Fits</th><td>100; this page shows the representative one</td></tr>" +
+          "</table>" +
+          "<h2>Scores on this site</h2>" +
+          "<p>The score of transformation <i>k</i> for a pair from article <i>u</i> to article <i>v</i> is the cosine similarity between the transformed source vector and the target vector. Cluster 0 leaves the source in place, so its score is the cosine similarity of the two article vectors. As in the assignment during training, the score of the pair is the maximum over all 17 clusters, cluster 0 included.</p>" +
+          "<p class=\"formula\"><i>c</i><sub><i>k</i></sub>(<i>u</i>, <i>v</i>) = cos(" + M.xu + " + " + M.Ak + M.xu + ", " + M.xv + ")　（<i>A</i><sub>0</sub> = 0）<br><i>S</i><sub>max</sub>(<i>u</i>, <i>v</i>) = max<sub><i>k</i> = 0…16</sub> <i>c</i><sub><i>k</i></sub>(<i>u</i>, <i>v</i>)</p>" +
+          "<p>All 297,855,822 directed pairs among the 17,259 articles are assigned to the cluster that gives the maximum, and the top 1,000 pairs of each cluster are listed.</p>" +
+          "<p class=\"see\"><a href=\"../explore/#model\">The P-28 model</a></p>"
+      }
+    }
+  };
+  ["ja", "en"].forEach(function (lang) {
+    Object.keys(MODEL_TEXT.p28[lang]).forEach(function (k) { I18N[lang][k] = MODEL_TEXT.p28[lang][k]; });
+    Object.keys(MODEL_TEXT.dh[lang]).forEach(function (k) { VARIANT_I18N.dh[lang][k] = MODEL_TEXT.dh[lang][k]; });
+  });
+
+  function t(key) {
+    var over = VARIANT_I18N[VARIANT] || {};
+    var s = over[LANG] && over[LANG][key];
+    if (s === undefined && over.ja) s = over.ja[key];
+    if (s === undefined) s = I18N[LANG][key];
+    if (s === undefined) s = I18N.ja[key];
+    if (s === undefined) return "";
+    for (var i = 1; i < arguments.length; i++) s = s.split("{" + (i - 1) + "}").join(String(arguments[i]));
+    return s;
+  }
+  function num(n) { return Number(n).toLocaleString(LANG === "en" ? "en-US" : "ja-JP"); }
+  function pct(n, d) { return d ? (100 * n / d).toFixed(1) + "%" : "—"; }
+  function paren(s) { return LANG === "en" ? " (" + s + ")" : "（" + s + "）"; }
+  function gName(g) { return LANG === "en" ? g.name_en : g.name; }
+  function gSummary(g) { return LANG === "en" ? g.summary_en : g.summary; }
+  function opTitle(op) { var o = META.operators[op]; return LANG === "en" ? o.title_en : o.title; }
+  function opText(op) { var o = META.operators[op]; return LANG === "en" ? o.text_en : o.text; }
+  function opLabel(op) { return t("cluster_n", op) + (LANG === "en" ? ": " : "　") + opTitle(op); }
+  function applyStatic() {
+    document.documentElement.lang = LANG;
+    document.title = t("title");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-variant]"), function (n) { n.hidden = n.getAttribute("data-variant") !== VARIANT; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (n) {
+      var arg = n.getAttribute("data-i18n-n"), size = n.getAttribute("data-i18n-mb");
+      n.textContent = size ? t(n.getAttribute("data-i18n"), mb(loadSize(size)), mb(loadSize("full"))) : arg ? t(n.getAttribute("data-i18n"), num(META[arg])) : t(n.getAttribute("data-i18n"));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-html]"), function (n) { n.innerHTML = t(n.getAttribute("data-i18n-html")); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-ph]"), function (n) { n.setAttribute("placeholder", t(n.getAttribute("data-i18n-ph"))); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-aria]"), function (n) { n.setAttribute("aria-label", t(n.getAttribute("data-i18n-aria"))); });
+    var b = $("lang");
+    b.textContent = t("lang_btn");
+    b.setAttribute("lang", LANG === "en" ? "ja" : "en");
+  }
+  function setLang(lang) {
+    LANG = lang;
+    try { localStorage.setItem("p28-lang", lang); } catch (e) { /* 保存できない環境 */ }
+    try {
+      var url = new URL(location.href);
+      url.searchParams.set("lang", lang);
+      history.replaceState(null, "", url.toString());
+    } catch (e) { /* file:// などでは無視 */ }
+    applyStatic();
+    langListeners.forEach(function (fn) { fn(); });
+  }
+
+  var groupOf = {};
+  META.groups.forEach(function (g) { g.operators.forEach(function (op) { groupOf[op] = g; }); });
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "text") node.textContent = attrs[k];
+      else if (k === "style") node.setAttribute("style", attrs[k]);
+      else node.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c != null) node.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return node;
+  }
+  function wikiUrl(title) { return "https://en.wikipedia.org/wiki/" + encodeURIComponent(title.replace(/ /g, "_")); }
+  function wikiLink(title) { return el("a", { href: wikiUrl(title), target: "_blank", rel: "noopener", text: title }); }
+  function fold(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+
+  // 部分一致の候補をすべて返す。完全一致を先頭に置き、残りは weight（次数）の多い順、同数は名前順。
+  // 空白で区切った複数語は、すべてを含む記事だけを候補にする。
+  function rankMatches(foldedList, q, weight) {
+    var words = q.split(/\s+/).filter(Boolean);
+    var hits = [];
+    for (var i = 0; i < foldedList.length; i++) {
+      var s = foldedList[i], ok = true;
+      for (var w = 0; w < words.length; w++) if (s.indexOf(words[w]) < 0) { ok = false; break; }
+      if (ok) hits.push(i);
+    }
+    hits.sort(function (x, y) {
+      return (foldedList[y] === q) - (foldedList[x] === q) ||
+        (weight ? weight[y] - weight[x] : 0) || (foldedList[x] < foldedList[y] ? -1 : foldedList[x] > foldedList[y] ? 1 : 0);
+    });
+    return hits;
+  }
+  function exampleText(ex) { return ex[0] + (ex[1] === "<->" ? " ↔ " : " → ") + ex[2]; }
+  function gColor() { return "var(--accent)"; }
+  function numBadge(op) { return el("span", { "class": "num", "aria-hidden": "true", text: String(op) }); }
+  function statusChip(s) {
+    var st = t("st")[s];
+    return el("span", { "class": "st st-" + s, title: t("link_title", st[2]) }, [el("span", { "class": "sym", "aria-hidden": "true", text: st[0] }), st[1]]);
+  }
+  function binLabel(i) {
+    var b = META.hub_bins[i];
+    return b[1] === null ? t("bin_open", b[0]) : t("bin", b[0], b[1]);
+  }
+  function binOf(count) {
+    for (var i = 0; i < META.hub_bins.length; i++) {
+      var b = META.hub_bins[i];
+      if (count >= b[0] && (b[1] === null || count <= b[1])) return i;
+    }
+    return -1;
+  }
+
+  // ── データ（クラスタごとの上位 1,000 件）
+  var cache = {}, pending = {};
+  function load(op) {
+    if (cache[op]) return Promise.resolve(cache[op]);
+    if (pending[op]) return pending[op];
+    var name = "data/cluster-" + (op < 10 ? "0" : "") + op + ".json";
+    pending[op] = fetchTracked(name, "json").then(function (d) {
+      d.rows.forEach(function (row, i) { row.push(i + 1, fold(row[0] + "\u0000" + row[1])); });
+      cache[op] = d.rows;
+      return d.rows;
+    });
+    return pending[op];
+  }
+  var allPromise = null;
+  function loadAll() {
+    if (!allPromise) {
+      var ops = [];
+      ops = OPS.slice();
+      allPromise = Promise.all(ops.map(load));
+    }
+    return allPromise;
+  }
+
+  // ── 関係群とクラスタ（A2）
+  function buildGroups() {
+    var root = $("groups"), select = $("op-select");
+    root.textContent = "";
+    select.textContent = "";
+    META.groups.forEach(function (g) {
+      var rec = g.reciprocity;
+      var box = el("div", { "class": "grp" }, [
+        el("div", { "class": "grp-h" }, [el("span", { text: gName(g) }), META.groups.length > 1 ? el("span", { "class": "rec", text: t("reciprocity", pct(rec.numerator, rec.denominator)) }) : null]),
+      ]);
+      var optgroup = el("optgroup", { label: gName(g) });
+      g.operators.forEach(function (op) {
+        var item = el("button", { "class": "op-item", type: "button", "data-op": String(op), title: opLabel(op) }, [
+          numBadge(op), el("span", { text: opTitle(op) })
+        ]);
+        item.addEventListener("click", function () { select.value = String(op); selectOp(op, false); window.scrollTo({ top: 0 }); });
+        box.appendChild(item);
+        optgroup.appendChild(el("option", { value: String(op), text: opLabel(op) }));
+      });
+      select.appendChild(optgroup);
+      root.appendChild(box);
+    });
+    select.value = String(state.op);
+  }
+
+  // ── 一覧（A3・B1・B3）
+  var state = { op: 1, filter: "all", query: "", target: null, source: null, shown: 0, list: [] };
+  function buildFilters() {
+    var box = $("filters");
+    box.textContent = "";
+    ["all", "3", "1", "2", "0"].forEach(function (key) {
+      var label = key === "all" ? t("f_all") : t("f_labels")[Number(key)];
+      var b = el("button", { "class": "chip", type: "button", "data-f": key, "aria-pressed": key === state.filter ? "true" : "false" }, [label, el("span", { "class": "n" })]);
+      b.addEventListener("click", function () { state.filter = key; refresh(); });
+      box.appendChild(b);
+    });
+    if (state.source !== null) {
+      var clearS = el("button", { "class": "chip target", type: "button", title: t("source_clear") }, [t("source_chip", state.source)]);
+      clearS.addEventListener("click", function () { state.source = null; buildFilters(); refresh(); });
+      box.appendChild(clearS);
+    }
+    if (state.target !== null) {
+      var clear = el("button", { "class": "chip target", type: "button", title: t("target_clear") }, [t("target_chip", state.target)]);
+      clear.addEventListener("click", function () { state.target = null; buildFilters(); refresh(); });
+      box.appendChild(clear);
+    }
+  }
+  function renderDetail(op) {
+    var info = META.operators[op];
+    var g = groupOf[op];
+    var c = info.counts;
+    var fwd = c[1] + c[3];
+    var stack = el("div", { "class": "stack", role: "img", "aria-label": t("links_h") + "：⇄ " + c[3] + "、→ " + c[1] + "、← " + c[2] + "、· " + c[0] });
+    var legend = el("div", { "class": "stack-legend" });
+    [3, 1, 2, 0].forEach(function (s) {
+      stack.appendChild(el("span", { "class": "s" + s, style: "width:" + (c[s] / 10) + "%" }));
+      var st = t("st")[s];
+      legend.appendChild(el("span", null, [el("i", { style: s === 0 ? "border:1.5px dashed var(--s-none)" : "background:" + ["", "var(--s-fwd-soft)", "var(--s-rev)", "var(--s-both)"][s] }), st[0] + " " + st[2] + " " + num(c[s])]));
+    });
+    function concList(top, key) {
+      var list = top.rows;
+      var wrap = el("div");
+      var tt = el("ol", { "class": "tt", style: "--gc:" + gColor(op) });
+      wrap.appendChild(tt);
+      if (top.tie) wrap.appendChild(el("p", { "class": "stat tie", text: t("conc_tie", num(top.tie[0]), num(top.tie[1])) }));
+      var ttMax = list.length ? list[0][1] : 1;
+      list.forEach(function (row) {
+        var b = el("button", { type: "button", text: row[0] });
+        b.addEventListener("click", function () {
+          state[key] = row[0];
+          state.filter = "all";
+          buildFilters();
+          refresh();
+          $("op-detail").scrollIntoView({ behavior: "smooth", block: "end" });
+        });
+        tt.appendChild(el("li", { title: t("conc_fwd", row[2]) }, [
+          el("span", { "class": "nm" }, [b]),
+          el("span", { "class": "meter" }, [el("span", { style: "width:" + (100 * row[1] / ttMax).toFixed(1) + "%" }), el("span", { text: t("conc_meter", num(row[1])) })])
+        ]));
+      });
+      return wrap;
+    }
+    var box = $("op-detail");
+    box.textContent = "";
+    box.appendChild(el("div", { "class": "op-detail" }, [
+      META.groups.length > 1 ? el("div", { "class": "gname", text: gName(g) + t("group_suffix") }) : null,
+      el("h3", null, [numBadge(op), el("span", { text: opTitle(op) })]),
+      opText(op) ? el("p", { text: opText(op) }) : null,
+      el("p", { "class": "ex", text: t("ex") + info.examples.map(exampleText).join(t("ex_sep")) }),
+      el("div", { "class": "detail-cols" }, [
+        el("div", null, [
+          el("h4", { text: t("links_h") }),
+          stack, legend,
+          el("p", { "class": "stat rec-stat", text: t("rec_stat", pct(c[3], fwd), num(fwd)) })
+        ]),
+        el("div", null, [
+          el("h4", { text: t("conc_src_h") }),
+          el("p", { "class": "stat", style: "margin:0", text: t("conc_p", num(info.distinct_sources)) }),
+          concList(info.top_sources, "source")
+        ]),
+        el("div", null, [
+          el("h4", { text: t("conc_h") }),
+          el("p", { "class": "stat", style: "margin:0", text: t("conc_p", num(info.distinct_targets)) }),
+          concList(info.top_targets, "target")
+        ])
+      ])
+    ]));
+    Array.prototype.forEach.call(document.querySelectorAll(".op-item"), function (card) {
+      card.setAttribute("aria-current", card.getAttribute("data-op") === String(op) ? "true" : "false");
+    });
+  }
+  var token = 0;
+  function selectOp(op, scroll, keepHash) {
+    state.op = op;
+    state.target = null;
+    state.source = null;
+    buildFilters();
+    renderDetail(op);
+    if (!keepHash) {
+      try { if (currentTab === "clusters") history.replaceState(null, "", location.pathname + location.search + "#op-" + op); } catch (e) { /* file:// などでは無視 */ }
+    }
+    if (scroll) showTab("clusters");
+    var mine = ++token;
+    $("pairs").textContent = "";
+    $("more").hidden = true;
+    $("status").textContent = t("loading");
+    load(op).then(function () { if (mine === token) refresh(); }, function (err) {
+      if (mine === token) $("status").textContent = t("load_fail", err.message);
+    });
+  }
+  function clusterHash() {
+    return "#op-" + state.op + (state.filter !== "all" ? "&f=" + state.filter : "") +
+      (state.source !== null ? "&s=" + encodeURIComponent(state.source) : "") +
+      (state.target !== null ? "&t=" + encodeURIComponent(state.target) : "");
+  }
+  function refresh() {
+    var rows = cache[state.op];
+    if (!rows) return;
+    try { if (currentTab === "clusters" && location.hash !== clusterHash()) history.replaceState(null, "", location.pathname + location.search + clusterHash()); } catch (e) { /* file:// などでは無視 */ }
+    var q = fold(state.query.trim());
+    var counts = [0, 0, 0, 0];
+    var matched = rows.filter(function (r) {
+      if (state.target !== null && r[1] !== state.target) return false;
+      if (state.source !== null && r[0] !== state.source) return false;
+      return !q || r[5].indexOf(q) !== -1;
+    });
+    matched.forEach(function (r) { counts[r[3]] += 1; });
+    Array.prototype.forEach.call($("filters").children, function (b) {
+      var k = b.getAttribute("data-f");
+      if (k === null) return;
+      b.setAttribute("aria-pressed", k === state.filter ? "true" : "false");
+      b.querySelector(".n").textContent = num(k === "all" ? matched.length : counts[Number(k)]);
+    });
+    state.list = state.filter === "all" ? matched : matched.filter(function (r) { return String(r[3]) === state.filter; });
+    state.shown = 0;
+    $("pairs").textContent = "";
+    showMore();
+  }
+  function showMore() {
+    var list = state.list;
+    var frag = document.createDocumentFragment();
+    var end = Math.min(list.length, state.shown + PAGE);
+    for (var i = state.shown; i < end; i++) {
+      var r = list[i];
+      frag.appendChild(el("li", { "class": "pair" }, [
+        el("span", { "class": "rank", text: String(r[4]) }),
+        el("span", { "class": "titles" }, [articleNode(r[0]), el("span", { "class": "arrow", text: "→", "aria-label": t("from") }), articleNode(r[1])]),
+        el("span", { "class": "side" }, [statusChip(r[3]), el("span", { "class": "score", title: t("score_title"), text: r[2].toFixed(3) })])
+      ]));
+    }
+    $("pairs").appendChild(frag);
+    state.shown = end;
+    var rest = list.length - end;
+    var more = $("more");
+    more.hidden = rest <= 0;
+    more.textContent = t("more", num(Math.min(PAGE, rest)), num(rest));
+    $("status").textContent = list.length === 0 ? t("none_match") : "";
+  }
+
+  // ── 周縁から中心へ（B2）
+  var hubScope = "all";
+  function buildHubSelect() {
+    var s = $("hub-select");
+    s.textContent = "";
+    s.appendChild(el("option", { value: "all", text: t("hub_all") }));
+    if (META.groups.length > 1) {
+      var og = el("optgroup", { label: LANG === "en" ? "Relation groups" : "関係群" });
+      META.groups.forEach(function (g) { og.appendChild(el("option", { value: "g:" + g.id, text: t("hub_group", gName(g)) })); });
+      s.appendChild(og);
+    }
+    META.groups.forEach(function (g) {
+      var o = el("optgroup", { label: gName(g) });
+      g.operators.forEach(function (op) { o.appendChild(el("option", { value: "op:" + op, text: opLabel(op) })); });
+      s.appendChild(o);
+    });
+    s.value = hubScope;
+  }
+  function hubCells(scope) {
+    var ops = [];
+    if (scope === "all") ops = OPS.slice();
+    else if (scope.indexOf("g:") === 0) { META.groups.forEach(function (g) { if ("g:" + g.id === scope) ops = g.operators.slice(); }); }
+    else ops = [Number(scope.slice(3))];
+    var cells = META.hub_bins.map(function () { return [0, 0, 0]; });
+    ops.forEach(function (op) { META.hub[op].forEach(function (c, i) { cells[i][0] += c[0]; cells[i][1] += c[1]; cells[i][2] += c[2]; }); });
+    return cells;
+  }
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function svg(tag, attrs, text) {
+    var n = document.createElementNS(SVGNS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  function renderHub() {
+    var cells = hubCells(hubScope);
+    var W = Math.max(320, Math.min(720, Math.round($("hub-chart").clientWidth || 640)));
+    var H = W < 480 ? 300 : 330, L = 42, R = 6, T = 24, B = 72, plotH = H - T - B, plotW = W - L - R;
+    var root = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": t("hub_h") });
+    [0, 25, 50, 75, 100].forEach(function (p) {
+      var y = T + plotH - plotH * p / 100;
+      root.appendChild(svg("line", { "class": "grid", x1: L, x2: W - R, y1: y, y2: y }));
+      root.appendChild(svg("text", { "class": "muted", x: L - 6, y: y + 4, "text-anchor": "end", "font-size": 12 }, p + "%"));
+    });
+    root.appendChild(svg("line", { "class": "axis", x1: L, x2: W - R, y1: T + plotH, y2: T + plotH }));
+    var slot = plotW / cells.length, bw = Math.min(46, slot * 0.36);
+    cells.forEach(function (c, i) {
+      var cx = L + slot * (i + 0.5);
+      var thin = c[0] < 30 ? " thin" : "";
+      [[c[1], "fwd", -1], [c[2], "rev", 1]].forEach(function (b) {
+        var x = b[2] < 0 ? cx - bw - 3 : cx + 3;
+        if (!c[0]) {
+          root.appendChild(svg("text", { "class": "muted", x: x + bw / 2, y: T + plotH - 6, "text-anchor": "middle", "font-size": 12 }, "—"));
+          return;
+        }
+        var v = 100 * b[0] / c[0], h = plotH * v / 100;
+        root.appendChild(svg("rect", { "class": b[1] + thin, x: x, y: T + plotH - h, width: bw, height: Math.max(h, 0.5), rx: 2 }));
+        root.appendChild(svg("text", { x: x + bw / 2, y: T + plotH - h - 5, "text-anchor": "middle", "font-size": W < 480 ? 11 : 12.5, "font-weight": 700 }, v.toFixed(1) + "%"));
+      });
+      root.appendChild(svg("text", { x: cx, y: T + plotH + 18, "text-anchor": "middle", "font-size": 13 }, binLabel(i)));
+      root.appendChild(svg("text", { "class": "muted", x: cx, y: T + plotH + 35, "text-anchor": "middle", "font-size": 12 }, t("n_rows", num(c[0]))));
+    });
+    root.appendChild(svg("text", { "class": "muted", x: L + plotW / 2, y: H - 8, "text-anchor": "middle", "font-size": 12.5 }, t("hub_x")));
+    root.appendChild(svg("text", { "class": "muted", x: L, y: 13, "font-size": 12.5 }, t("hub_y")));
+    var box = $("hub-chart");
+    box.textContent = "";
+    box.appendChild(root);
+    $("hub-note").textContent = cells.some(function (c) { return c[0] > 0 && c[0] < 30; }) ? t("hub_note") : "";
+    var table = $("hub-table");
+    if (!table) return;
+    table.textContent = "";
+    table.appendChild(el("tr", null, [el("th", { text: t("th_bin") }), el("th", { text: t("th_n") }), el("th", { text: t("th_fwd") }), el("th", { text: t("th_rev") })]));
+    cells.forEach(function (c, i) {
+      table.appendChild(el("tr", null, [el("td", { text: binLabel(i) }), el("td", { text: num(c[0]) }),
+        el("td", { text: num(c[1]) + paren(pct(c[1], c[0])) }), el("td", { text: num(c[2]) + paren(pct(c[2], c[0])) })]));
+    });
+  }
+
+  // ── 記事から探す（C1）
+  var artScope = "top", artLink = "all", artOp = null, artAll = null, artToken = 0, artOffer = null;
+  var degPromise = null, artDegree = null, artWeight = null, artIndex = null, artTitles = null, artFolded = null, targetCount = null, artCurrent = null, artExpanded = {};
+  function buildArtIndex() {
+    artIndex = {};
+    targetCount = {};
+    OPS.forEach(function (op) {
+      cache[op].forEach(function (r) {
+        (artIndex[r[0]] = artIndex[r[0]] || { out: [], inn: [] }).out.push([op, r]);
+        (artIndex[r[1]] = artIndex[r[1]] || { out: [], inn: [] }).inn.push([op, r]);
+        targetCount[r[1]] = (targetCount[r[1]] || 0) + 1;
+      });
+    });
+    artTitles = Object.keys(artIndex).sort(function (a, b) { return a.localeCompare(b, "en"); });
+    artFolded = artTitles.map(fold);
+    artWeight = artTitles.map(function (x) { return artDegree[x] || 0; });
+    Object.keys(artIndex).forEach(function (k) {
+      var byScore = function (a, b) { return b[1][2] - a[1][2]; };
+      artIndex[k].out.sort(byScore);
+      artIndex[k].inn.sort(byScore);
+    });
+  }
+  function ensureArt() {
+    if (artIndex) return Promise.resolve();
+    $("art-status").textContent = t("loading");
+    var deg = degPromise = degPromise || fetchTracked("data/degree.json", "json").then(function (d) { artDegree = d; });
+    return Promise.all([loadAll(), deg]).then(function () { if (!artIndex) buildArtIndex(); $("art-status").textContent = ""; },
+      function (err) { $("art-status").textContent = t("load_fail", err.message); throw err; });
+  }
+  function setupArtPicker() {
+    var input = $("art-in"), box = $("art-in-list"), items = [], active = -1, note = null;
+    function close() { box.hidden = true; input.setAttribute("aria-expanded", "false"); active = -1; }
+    function render() {
+      box.textContent = "";
+      items.forEach(function (title, n) {
+        var li = el("li", { role: "option", id: "art-o" + n, "aria-selected": n === active ? "true" : "false", text: title });
+        li.addEventListener("mousedown", function (e) { e.preventDefault(); close(); showArticle(title, false); });
+        box.appendChild(li);
+      });
+      if (note && items.length) {
+        var nl = el("li", { "class": "sugg-note", role: "presentation", text: note });
+        nl.addEventListener("mousedown", function (e) { e.preventDefault(); });
+        box.insertBefore(nl, box.firstChild);
+      }
+      box.hidden = items.length === 0;
+      input.setAttribute("aria-expanded", items.length ? "true" : "false");
+      if (active >= 0) input.setAttribute("aria-activedescendant", "art-o" + active); else input.removeAttribute("aria-activedescendant");
+      // 候補は件数を打ち切らないので、選択中の候補が見えるようにスクロールする。
+      if (active >= 0) $("art-o" + active).scrollIntoView({ block: "nearest" }); else box.scrollTop = 0;
+    }
+    function suggest() {
+      var q = fold(input.value.trim());
+      var B = window.P28Bank;
+      if (artScope === "all") {
+        if (q.length < 2 || !B.titles()) { items = []; render(); return; }
+        var bt = B.titles(), bex = B.indexOf(input.value.trim()) !== undefined ? input.value.trim() : null;
+        items = rankMatches(B.folded(), q, B.degree()).map(function (i) { return bt[i]; });
+        if (bex) items = [bex].concat(items.filter(function (x) { return x !== bex; }));
+        active = -1;
+        render();
+        return;
+      }
+      if (q.length < 2 || !artTitles) { items = []; render(); return; }
+      var exact = artIndex[input.value.trim()] ? input.value.trim() : null;
+      items = rankMatches(artFolded, q, artWeight).map(function (i) { return artTitles[i]; });
+      if (exact) items = [exact].concat(items.filter(function (x) { return x !== exact; }));
+      active = -1;
+      render();
+    }
+    function ready() {
+      if (artScope !== "all") return ensureArt();
+      var B = window.P28Bank;
+      return Promise.all([B.loadTitles(), B.loadBase()]).catch(function (err) { $("art-status").textContent = t("load_fail", err.message); throw err; });
+    }
+    input.addEventListener("focus", function () { ready().then(suggest, function () {}); });
+    input.addEventListener("input", function () { ready().then(suggest, function () {}); });
+    input.addEventListener("blur", function () { setTimeout(close, 100); });
+    input.addEventListener("keydown", function (e) {
+      if (box.hidden) return;
+      if (e.key === "ArrowDown") { active = Math.min(active + 1, items.length - 1); render(); e.preventDefault(); }
+      else if (e.key === "ArrowUp") { active = Math.max(active - 1, 0); render(); e.preventDefault(); }
+      else if (e.key === "Escape") { close(); }
+    });
+    // Enter（スマホでは「検索」）：候補を選んでいればそれを、なければ記事名が一致する記事を開く。
+    // 一致する記事がなければ、別の記事を勝手に選ばずにそう知らせる。
+    input.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      var value = input.value.trim();
+      if (!value) return;
+      if (!box.hidden && active >= 0) { var pick = items[active]; close(); showArticle(pick, false); return; }
+      var q = fold(value);
+      for (var i = 0; i < items.length; i++) if (fold(items[i]) === q) { close(); showArticle(items[i], false); return; }
+      var B = window.P28Bank, shown = items.length;
+      B.loadTitles().then(function () {
+        var u = B.exactOf(value);
+        if (u !== undefined) { close(); showArticle(B.titles()[u], false); return; }
+        nfText = t("not_found", value) + t(shown ? "nf_pick" : "nf_none");
+        $("art-status").textContent = nfText;
+        if (shown) { note = nfText; render(); }
+      }, function (err) { $("art-status").textContent = t("load_fail", err.message); });
+    });
+    // 記事名を打ち直したら「見つからない」の表示を消す。
+    var nfText = null;
+    input.addEventListener("input", function () {
+      if (nfText !== null && $("art-status").textContent === nfText) $("art-status").textContent = "";
+      nfText = null;
+      note = null;
+    });
+  }
+  function artHash(title) {
+    return "#a=" + encodeURIComponent(title) + (artScope === "all" ? "&m=all" : "") +
+      (artLink !== "all" ? "&l=" + artLink : "") + (artOp !== null ? "&c=" + artOp : "");
+  }
+  function showArticle(title, scroll, keepFilters) {
+    var mine = ++artToken;
+    function done() {
+      if (artCurrent !== title && !keepFilters) { artExpanded = {}; artOp = null; }
+      artOffer = null;
+      artCurrent = title;
+      $("art-in").value = title;
+      try { if (currentTab === "article") history.replaceState(null, "", location.pathname + location.search + artHash(title)); } catch (e) { /* file:// などでは無視 */ }
+      renderArticle();
+      if (scroll) showTab("article");
+    }
+    if (artScope === "all") {
+      var B = window.P28Bank;
+      $("art-status").textContent = t("loading");
+      B.loadFull().then(function () {
+        if (mine !== artToken) return;
+        var u = B.indexOf(title);
+        if (u === undefined) { $("art-status").textContent = t("art_none_all"); $("art-result").textContent = ""; return; }
+        $("art-status").textContent = t("p_calc");
+        setTimeout(function () {
+          if (mine !== artToken) return;
+          artAll = B.neighbors(u);
+          $("art-status").textContent = "";
+          done();
+        }, 30);
+      }, function (err) { if (mine === artToken) $("art-status").textContent = t("load_fail", err.message); });
+      return;
+    }
+    ensureArt().then(function () {
+      if (mine !== artToken) return;
+      // 上位対に現れない記事は、全記事（大きい）を勝手に読まず、読むかどうかを選んでもらう。
+      if (!artIndex[title]) {
+        artCurrent = null; artOffer = title;
+        $("art-in").value = title;
+        $("art-status").textContent = "";
+        renderArticle();
+        if (scroll) showTab("article");
+        return;
+      }
+      $("art-status").textContent = "";
+      done();
+    }, function () {});
+  }
+  function setArtScope(scope, title) {
+    if (scope === artScope) return;
+    artScope = scope;
+    artOffer = null;
+    Array.prototype.forEach.call($("art-scope").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-scope") === scope ? "true" : "false"); });
+    artAll = null;
+    title = title || artCurrent || $("art-in").value.trim();
+    $("art-result").textContent = "";
+    if (title) showArticle(title, false);
+  }
+  function setArtLink(mode) {
+    artLink = mode;
+    Array.prototype.forEach.call($("art-link").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-link") === mode ? "true" : "false"); });
+    artExpanded = {};
+    renderArticle();
+  }
+  function linkFilter(entries) {
+    if (artLink === "all") return entries;
+    var real = artLink === "real";
+    return entries.filter(function (e) { return Boolean(e[1][3] & 1) === real; });
+  }
+  // 記事名：押すと「記事から探す」でその記事を開く。↗ は Wikipedia。
+  function articleNode(title) {
+    var go = el("button", { "class": "goto", type: "button", text: title });
+    go.addEventListener("click", function () { showArticle(title, true); });
+    return el("span", null, [go, el("a", { "class": "ext", href: wikiUrl(title), target: "_blank", rel: "noopener", title: t("art_wiki"), "aria-label": t("art_wiki"), text: "↗" })]);
+  }
+  function articleList(entries, key, outgoing) {
+    var wrap = el("div");
+    var limit = artExpanded[key] || PAGE;
+    var ol = el("ol", { "class": "pairs" });
+    entries.slice(0, limit).forEach(function (e) {
+      var op = e[0], r = e[1];
+      var other = outgoing ? r[1] : r[0];
+      var otherNode = articleNode(other);
+      var selfNode = el("span", { "class": "self", text: artCurrent });
+      ol.appendChild(el("li", { "class": "pair" }, [
+        el("span", { "class": "rank", text: artScope === "all" ? "" : t("art_rank", r[4]) }),
+        el("span", { "class": "titles" }, [
+          el("span", { "class": "opbadge", title: opLabel(op), text: String(op) }),
+          outgoing ? selfNode : otherNode, el("span", { "class": "arrow", text: "→" }), outgoing ? otherNode : selfNode
+        ]),
+        el("span", { "class": "side" }, [statusChip(r[3]), el("span", { "class": "score", title: t("score_title"), text: r[2].toFixed(3) })])
+      ]));
+    });
+    wrap.appendChild(ol);
+    if (entries.length > limit) {
+      var rest = entries.length - limit;
+      var more = el("button", { "class": "more", type: "button", text: t("more", num(Math.min(PAGE, rest)), num(rest)) });
+      more.addEventListener("click", function () { artExpanded[key] = limit + PAGE; renderArticle(); });
+      wrap.appendChild(more);
+    }
+    return wrap;
+  }
+  // 上位対にない記事：全記事を相手に計算するかどうかのボタンを出す。
+  function renderOffer(box) {
+    var title = artOffer;
+    try { if (currentTab === "article" && location.hash !== artHash(title)) history.replaceState(null, "", location.pathname + location.search + artHash(title)); } catch (e) { /* file:// などでは無視 */ }
+    var go = el("button", { "class": "chip", type: "button", text: t("art_go_all", mb(loadSize("full"))) });
+    go.addEventListener("click", function () { setArtScope("all", title); });
+    box.appendChild(el("p", null, [t("art_not_top", title)]));
+    box.appendChild(el("p", null, [go]));
+  }
+  function renderArticle() {
+    var box = $("art-result");
+    box.textContent = "";
+    if (!artCurrent) { if (artOffer && artScope !== "all") renderOffer(box); return; }
+    try { if (currentTab === "article" && location.hash !== artHash(artCurrent)) history.replaceState(null, "", location.pathname + location.search + artHash(artCurrent)); } catch (e) { /* file:// などでは無視 */ }
+    var src = artScope === "all" ? artAll : artIndex[artCurrent];
+    if (!src) return;
+    var a = { out: linkFilter(src.out), inn: linkFilter(src.inn) };
+    var per = {};
+    a.out.forEach(function (e) { (per[e[0]] = per[e[0]] || [0, 0])[0] += 1; });
+    a.inn.forEach(function (e) { (per[e[0]] = per[e[0]] || [0, 0])[1] += 1; });
+    var opsBox = el("div", { "class": "art-ops" });
+    Object.keys(per).map(Number).sort(function (x, y) { return x - y; }).forEach(function (op) {
+      var chip = el("button", { "class": "art-op", type: "button", title: opLabel(op), "aria-pressed": artOp === op ? "true" : "false" }, [numBadge(op), per[op][0] + " / " + per[op][1]]);
+      chip.addEventListener("click", function () { artOp = artOp === op ? null : op; artExpanded = {}; renderArticle(); });
+      opsBox.appendChild(chip);
+    });
+    if (artOp !== null && per[artOp]) {
+      a = { out: a.out.filter(function (e) { return e[0] === artOp; }), inn: a.inn.filter(function (e) { return e[0] === artOp; }) };
+    }
+    var head = el("div", { "class": "art-head" }, [
+      el("div", { "class": "ttl" }, [wikiLink(artCurrent)]),
+      el("div", { "class": "small", style: "margin-top:6px", text: t("art_ops") }),
+      opsBox,
+      artOp !== null && per[artOp] ? el("div", { "class": "art-opname", text: opLabel(artOp) }) : null
+    ]);
+    box.appendChild(head);
+    var cols = el("div", { "class": "art-cols" });
+    if (a.out.length) cols.appendChild(el("div", null, [el("h3", { text: t("art_out", num(a.out.length)) }), articleList(a.out, "out", true)]));
+    if (a.inn.length) cols.appendChild(el("div", null, [el("h3", { text: t("art_in", num(a.inn.length)) }), articleList(a.inn, "in", false)]));
+    box.appendChild(cols);
+  }
+
+  // ── 初期化
+  function rerenderAll() {
+    buildGroups();
+    buildFilters();
+    renderDetail(state.op);
+    refresh();
+    buildHubSelect();
+    renderHub();
+    renderArticle();
+  }
+  function renderSources() {
+    var srcList = $("src-list");
+    srcList.textContent = "";
+    META.sources.forEach(function (s, i) {
+      srcList.appendChild(el("div", null, [t("cluster_n", i + 1) + paren(s.file) + ": ", el("code", { text: s.sha256 })]));
+    });
+  }
+  // ── タブ
+  var TABS = ["overview", "model", "clusters", "hub", "article", "pair"];
+  var currentTab = "overview";
+  function showTab(name, keepHash) {
+    if (TABS.indexOf(name) < 0) name = "overview";
+    currentTab = name;
+    TABS.forEach(function (tab) {
+      $(tab).hidden = tab !== name;
+      $("tab-" + tab).setAttribute("aria-selected", tab === name ? "true" : "false");
+      $("tab-" + tab).tabIndex = tab === name ? 0 : -1;
+    });
+    if (!keepHash) {
+      var h = name === "overview" ? "" : "#" + name;
+      if (name === "clusters") h = clusterHash();
+      if (name === "article" && artCurrent) h = artHash(artCurrent);
+      var url = location.pathname + location.search + h;
+      if (url !== location.pathname + location.search + location.hash) {
+        try { history.pushState(null, "", url); } catch (e) { /* file:// などでは無視 */ }
+      }
+    }
+    document.body.setAttribute("data-page", name);
+    $("pagebar").hidden = name === "overview";
+    $("pagebar-t").textContent = t("tab_" + name);
+    if (name === "hub") renderHub();
+    window.scrollTo({ top: 0 });
+  }
+  function route(hash) {
+    var m = /^#op-(\d{1,2})((?:&[fst]=[^&]*)*)$/.exec(hash);
+    if (m && META.operators[m[1]]) {
+      $("op-select").value = m[1];
+      selectOp(Number(m[1]), false, true);
+      m[2].split("&").slice(1).forEach(function (kv) {
+        var key = kv.charAt(0), val = null;
+        try { val = decodeURIComponent(kv.slice(2)); } catch (e) { /* 壊れた URL は無視 */ }
+        if (val === null || val === "") return;
+        if (key === "f" && ["0", "1", "2", "3"].indexOf(val) >= 0) state.filter = val;
+        else if (key === "s") state.source = val;
+        else if (key === "t") state.target = val;
+      });
+      buildFilters();
+      showTab("clusters", true);
+      return;
+    }
+    var am = /^#a=([^&]+)((?:&[mlc]=[^&]*)*)$/.exec(hash);
+    if (am) {
+      var title = null, opts = {};
+      try { title = decodeURIComponent(am[1]); } catch (e) { /* 壊れた URL は無視 */ }
+      am[2].split("&").slice(1).forEach(function (kv) { opts[kv.charAt(0)] = kv.slice(2); });
+      if (title) {
+        showTab("article", true);
+        var scope = opts.m === "all" ? "all" : "top";
+        if (scope !== artScope) { artScope = scope; artCurrent = null; }
+        artLink = ["real", "virtual"].indexOf(opts.l) >= 0 ? opts.l : "all";
+        artOp = /^\d{1,2}$/.test(opts.c || "") && META.operators[opts.c] ? Number(opts.c) : null;
+        artExpanded = {};
+        Array.prototype.forEach.call($("art-scope").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-scope") === artScope ? "true" : "false"); });
+        Array.prototype.forEach.call($("art-link").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-link") === artLink ? "true" : "false"); });
+        showArticle(title, false, true);
+      }
+      return;
+    }
+    var name = hash.replace(/^#/, "");
+    if (name === "viewer" || name === "groups-sec") name = "clusters";
+    if (name === "clusters") { showTab("clusters", true); try { history.replaceState(null, "", location.pathname + location.search + clusterHash()); } catch (e) { /* 無視 */ } return; }
+    showTab(TABS.indexOf(name) >= 0 ? name : "overview", true);
+  }
+  function setupTabs() {
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) {
+      b.addEventListener("click", function () { showTab(b.getAttribute("data-tab")); });
+      b.addEventListener("keydown", function (e) {
+        var i = TABS.indexOf(b.getAttribute("data-tab"));
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          var next = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
+          showTab(next);
+          $("tab-" + next).focus();
+          e.preventDefault();
+        }
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-go]"), function (b) {
+      b.addEventListener("click", function () { showTab(b.getAttribute("data-go")); });
+    });
+    $("back").addEventListener("click", function () { showTab("overview"); });
+    // アンカーのクリックと「戻る」「進む」は popstate で受ける（ページ＝URL のハッシュ）。
+    window.addEventListener("popstate", function () { route(location.hash); });
+  }
+
+  function init() {
+    var hash = location.hash;
+    setupTabs();
+    applyStatic();
+    buildGroups();
+    buildFilters();
+    buildHubSelect();
+    renderHub();
+    $("op-select").addEventListener("change", function () { selectOp(Number($("op-select").value), false); });
+    $("hub-select").addEventListener("change", function () { hubScope = $("hub-select").value; renderHub(); });
+    var lastW = 0, resizeTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        var w = $("hub-chart").clientWidth;
+        if (Math.abs(w - lastW) > 8) { lastW = w; renderHub(); }
+      }, 150);
+    });
+    $("lang").addEventListener("click", function () { setLang(LANG === "ja" ? "en" : "ja"); });
+    langListeners.push(rerenderAll);
+    langListeners.push(function () { $("pagebar-t").textContent = t("tab_" + currentTab); });
+    var timer = null;
+    $("q").addEventListener("input", function (e) {
+      clearTimeout(timer);
+      timer = setTimeout(function () { state.query = e.target.value; refresh(); }, 150);
+    });
+    // 一覧の下にも節があるので、スクロールで自動的には足さない（ボタンで足す）。
+    $("more").addEventListener("click", showMore);
+    // 表示件数は 2 つのページで共通。
+    ["per-page", "art-per-page"].forEach(function (id) {
+      $(id).value = String(PAGE);
+      $(id).addEventListener("change", function () {
+        PAGE = Number($(id).value);
+        $("per-page").value = $("art-per-page").value = String(PAGE);
+        try { localStorage.setItem("p28-per-page", String(PAGE)); } catch (e) { /* 無視 */ }
+        artExpanded = {};
+        refresh();
+        renderArticle();
+      });
+    });
+    setupArtPicker();
+    Array.prototype.forEach.call($("art-scope").children, function (b) { b.addEventListener("click", function () { setArtScope(b.getAttribute("data-scope")); }); });
+    Array.prototype.forEach.call($("art-link").children, function (b) { b.addEventListener("click", function () { setArtLink(b.getAttribute("data-link")); }); });
+    $("op-select").value = "1";
+    selectOp(1, false, true);
+    showTab("overview", true);
+    // 「全記事」は pair.js（このスクリプトの後に読む）の計算を使うので、読み込み後に URL を解釈する。
+    if (hash) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { route(hash); }); else route(hash); }
+  }
+
+  window.P28 = { rankMatches: rankMatches, 
+    META: META, t: t, num: num, lang: function () { return LANG; }, onLang: function (fn) { langListeners.push(fn); },
+    OPS: OPS, BYTES: BYTES, groupOf: groupOf, fetchTracked: fetchTracked, gName: gName, opLabel: opLabel, statusChip: statusChip, el: el, wikiLink: wikiLink, fold: fold, articleNode: articleNode,
+    openCluster: function (op) { $("op-select").value = String(op); selectOp(op, true); }
+  };
+  init();
+})();
+</script>
+<script src="pair.js"></script>
 </body>
 </html>

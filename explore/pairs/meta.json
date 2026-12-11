@@ -1,0 +1,48 @@
+{
+ "articles": 17259,
+ "dimension": 768,
+ "clusters": 16,
+ "rank": 8,
+ "shard_size": 1000,
+ "shards": 18,
+ "links": 235826,
+ "ops_layout": "per cluster: P (768x8 row-major, left*singular_values) then R (8x768 row-major)",
+ "score": "S_k(u,v) = cos(x_u + P_k R_k x_u, x_v); S_max = max_k S_k",
+ "fit": "k016-offset_free-r1-residual_minibatch_kmeans++-issue44_offset_free_refit",
+ "fit_file_sha256": "895e08b886b9774fa61f97d30154d8d91680d21b37357196182ea57b523c6af2",
+ "check": {
+  "pairs": 16000,
+  "max_abs_score_diff": 2.7736652469245726e-05
+ },
+ "incoming_check": {
+  "pairs": 5000,
+  "max_abs_score_diff": 3.942249726662794e-08,
+  "best_cluster_agreement": 1.0
+ },
+ "files": {
+  "titles.json": "ef04b4e85803c6763296078618764a02e4b2454e458b7aabc3ca3e5413055de2",
+  "emb-00.bin": "134e15e9163ecc92296cf1837fce6ffec9ec1e9960948e659e8cf6e8eb83c47b",
+  "emb-01.bin": "0cfb17faf33948eec019ccac5379f1b22e3d39e5d157e64c151c3167e4cad0c4",
+  "emb-02.bin": "947c28b81152c444ccc120358b3b7658bb9f32daf0f252ab17e7271fdab405a8",
+  "emb-03.bin": "64c4f9c54d4ec8ad668bc3f7602dd6c1d1aaca43e29535b2a565db696b4bce3c",
+  "emb-04.bin": "553447b656f4b2411aa5549818ad8bacdeb47e73b0da4b79b4559254be016e17",
+  "emb-05.bin": "a5e836135fa4b68c90d77bc0f50314ff7b4e10821754fa12f267b8ce108e2732",
+  "emb-06.bin": "2249b645ca6b98b28c3fb511dfd1d202dd87a51ddea1950501141061dbd69587",
+  "emb-07.bin": "54e15458ee6f89e302e1bf82f5224c6a98b4b57777f3d5a65d9a3e738e95a1c2",
+  "emb-08.bin": "69b77024a9f9c3d9aa46bcab9feea309bf5ce5acaab4e0861c66c9f414a6dc24",
+  "emb-09.bin": "ff8ee2cb7dcb39be4d9fae848ab6e3b0086e0e8eb067d60eda3e0018dfbd4723",
+  "emb-10.bin": "cc8fe0e6bcb60925d023cecfde7c95fdd9a17bbe1068464a9d708f77271ed06b",
+  "emb-11.bin": "66867880097e1b8d4cc9a0dc9bb08ae2ae0163bfce8457fe40309543be6d13ef",
+  "emb-12.bin": "9be944722da6094039147e89ae42fac9c1899a6242366054aded23553e9898c1",
+  "emb-13.bin": "eb4c6713a179fcb9ecc7262d0d2ac4004d97cabc002e710bf446e38a2e61f52e",
+  "emb-14.bin": "5c481c70bc2cb6ba4f288403a3b787d1068facb42176928cd17d7122c256d62e",
+  "emb-15.bin": "7dc3a26faf0afd7d61211f498f68692ab63579e7299b716e5ef9a3dd41d8ddd5",
+  "emb-16.bin": "b88a5ece7f566ba02a116beade86a1832b67d8b906cc71c99060f0f55b8d6519",
+  "emb-17.bin": "d4015a7b90156f51ad595d01b8c84edb5c4ca048a217b84c9d59015fa845e67b",
+  "ops.bin": "ecd0a2ce47b011c267fed9bce286406e9d16036d792d1abcc49eda5c077be571",
+  "links-off.bin": "870288b3d5bed8df539af1d06e75de20f3021292a7bf70d94c6473c7757a144a",
+  "links-tgt.bin": "0bef2b7bb2af71bb3cacfbf67757011b21ff4bdb3496f83d1830a041c10b4194",
+  "in-a.bin": "daf6740d0886a42ecac4eccf9dfb27360e07252bb871034e8e8430da2819de92",
+  "in-n.bin": "dd218e2ecf39c7f9be6f2f3e7a836d731c79b59b4a933fbcc243e5b15b0b32ac"
+ }
+}
