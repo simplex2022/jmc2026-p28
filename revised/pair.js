@@ -117,13 +117,7 @@
     return fullPromise;
   }
   var TOP_N = 1000;
-  // 記事 u を相手にした全記事の評価値（クラスタ 0 を含む最大とその番号、c_0）。指標を切り替えても再計算しない。
-  var rawCache = null;
-  function neighbors(u, metric, alpha) {
-    if (!rawCache || rawCache.u !== u) rawCache = neighborScores(u);
-    return rankNeighbors(rawCache, metric || "C", alpha);
-  }
-  function neighborScores(u) {
+  function neighbors(u) {
     var T = halfTable(), n = titles.length;
     var xu = new Float64Array(DIM), su = allShards[Math.floor(u / SHARD)], ou = (u % SHARD) * DIM, nu = 0;
     for (var d = 0; d < DIM; d++) { xu[d] = T[su[ou + d]]; nu += xu[d] * xu[d]; }
@@ -145,7 +139,7 @@
       }
       ny[k] = Math.sqrt(nq);
     }
-    var outS = new Float64Array(n), outK = new Int8Array(n), inS = new Float64Array(n), inK = new Int8Array(n), base = new Float64Array(n);
+    var outS = new Float32Array(n), outK = new Int8Array(n), inS = new Float32Array(n), inK = new Int8Array(n);
     var dk = new Float64Array(K);
     for (var v = 0; v < n; v++) {
       if (v === u) { outS[v] = -Infinity; inS[v] = -Infinity; continue; }
@@ -158,7 +152,6 @@
         for (var k2 = 0, yo = e; k2 < K; k2++, yo += DIM) dk[k2] += x * Y[yo];
       }
       nv = Math.sqrt(nv);
-      base[v] = d0 / (nu * nv);
       var bo = -Infinity, bk = 0, bi = -Infinity, bik = 0;
       if (HAS0) { bo = bi = d0 / (nu * nv); bk = bik = -1; }
       for (var k3 = 0; k3 < K; k3++) {
@@ -171,32 +164,17 @@
       }
       outS[v] = bo; outK[v] = bk; inS[v] = bi; inK[v] = bik;
     }
-    return { u: u, outS: outS, outK: outK, inS: inS, inK: inK, base: base };
-  }
-  // 指標で並べる。C = c_k*、S = c_k* − α c_0、P = max(0, c_k*) max(0, c_k* − c_0)。
-  // S と P は最大がクラスタ 0（変換しない）の対を除き、P は正の値の対だけにする。所属（k*）は変えない。
-  function rankNeighbors(raw, metric, alpha) {
-    var n = titles.length, u = raw.u, base = raw.base;
     function top(S, Kb, outgoing) {
-      var idx = [], val = new Float64Array(n);
-      for (var v2 = 0; v2 < n; v2++) {
-        if (v2 === u) continue;
-        var ck = S[v2], c0 = base[v2];
-        if (metric !== "C" && HAS0 && Kb[v2] === -1) continue;
-        if (metric === "S") val[v2] = ck - alpha * c0;
-        else if (metric === "P") { val[v2] = Math.max(0, ck) * Math.max(0, ck - c0); if (!(val[v2] > 0)) continue; }
-        else val[v2] = ck;
-        idx.push(v2);
-      }
-      idx.sort(function (x, y) { return val[y] - val[x] || x - y; });
+      var idx = [];
+      for (var v2 = 0; v2 < n; v2++) if (v2 !== u) idx.push(v2);
+      idx.sort(function (x, y) { return S[y] - S[x]; });
       return idx.slice(0, TOP_N).map(function (v3, i3) {
         var src = outgoing ? u : v3, tgt = outgoing ? v3 : u;
         var status = (hasLink(src, tgt) ? 1 : 0) | (hasLink(tgt, src) ? 2 : 0);
-        // -1 + 1 = クラスタ 0。行の形は index.html の一覧と同じ（順位、検索用の文字列、c_0、c_k）。
-        return [Kb[v3] + 1, [titles[src], titles[tgt], val[v3], status, i3 + 1, null, HAS0 ? base[v3] : null, S[v3]]];
+        return [Kb[v3] + 1, [titles[src], titles[tgt], S[v3], status, i3 + 1]];  // -1 + 1 = クラスタ 0
       });
     }
-    return { out: top(raw.outS, raw.outK, true), inn: top(raw.inS, raw.inK, false) };
+    return { out: top(outS, outK, true), inn: top(inS, inK, false) };
   }
 
   function hasLink(a, b) {
@@ -350,40 +328,11 @@
     go.addEventListener("click", function () { P.openCluster(o); });
     return go;
   }
-  // 改良版：変換前・変換後・改善と、3 つの順位の付け方での値と上位 1,000 件への入り方。
-  // 上位に入るかは、保存した一覧（記事対の厳密な順位）にこの対があるかで決める（閾値の比較はしない）。
-  function metricTable(a, b, fwd, k, op) {
-    var c0 = fwd[0], ck = fwd[k], alpha = META.metrics.S ? META.metrics.S.alpha : 0.5;
-    var values = { C: ck, S: ck - alpha * c0, P: Math.max(0, ck) * Math.max(0, ck - c0) };
-    var tbl = el("table", { "class": "mtab" });
-    tbl.appendChild(el("tr", null, [el("th", { text: t("p_mh") }), el("th", { text: t("p_mv") }), el("th", { text: t("p_mt", op) })]));
-    var src = titles[a], tgt = titles[b];
-    P.METRICS.forEach(function (m) {
-      var cell = el("td", { text: "…" });
-      tbl.appendChild(el("tr", null, [el("td", { text: t("m_" + m) }), el("td", { "class": "v", text: P.f3(values[m]) }), cell]));
-      if (m !== "C" && op === 0) { cell.textContent = t("p_na0"); return; }
-      if (m === "P" && !(values.P > 0)) { cell.textContent = t("p_naP"); return; }
-      P.load(op, m).then(function (rows) {
-        for (var i = 0; i < rows.length; i++) if (rows[i][0] === src && rows[i][1] === tgt) { cell.textContent = t("p_rank_in", P.num(i + 1)); return; }
-        var lastV = rows.length ? rows[rows.length - 1][2] : NaN;
-        cell.textContent = m === "P" && rows.length < 1000 ? t("p_rank_all", P.num(rows.length)) : t("p_rank_out", P.f3(lastV));
-      }, function (err) { cell.textContent = t("p_fail", err.message); });
-    });
-    return el("div", null, [
-      el("table", { "class": "mtab" }, [
-        el("tr", null, [el("td", { text: t("p_c0") }), el("td", { "class": "v", text: P.f3(c0) })]),
-        el("tr", null, [el("td", { text: t("p_ck", op) }), el("td", { "class": "v", text: P.f3(ck) })]),
-        el("tr", null, [el("td", { text: t("p_gain") }), el("td", { "class": "v", text: P.signed(ck - c0) })])
-      ]),
-      tbl
-    ]);
-  }
   function render(a, b, fwd) {
     $("pair-result").textContent = "";
     var k = best(fwd), op = P.OPS[k], g = groupOf[op], info = META.operators[op];
     var color = "var(--accent)";
     var status = (hasLink(a, b) ? 1 : 0) | (hasLink(b, a) ? 2 : 0);
-    var exact = Boolean(META.metrics) && HAS0;
     var inTop = fwd[k] >= info.score_min;
     var bars = el("ol", { "class": "bars" });
     fwd.map(function (s, i) { return [s, i]; }).sort(function (x, y) { return y[0] - x[0]; }).forEach(function (pair) {
@@ -402,9 +351,8 @@
         el("div", { "class": "small", text: t("p_best") }),
         el("div", { "class": "gname", text: META.groups.length > 1 ? P.gName(g) : "" }),
         el("div", { text: opName(op) }),
-        exact ? null : el("div", { "class": "small", text: t(inTop ? "p_in" : "p_out", info.score_min.toFixed(3)) })
+        el("div", { "class": "small", text: t(inTop ? "p_in" : "p_out", info.score_min.toFixed(3)) })
       ]),
-      exact ? metricTable(a, b, fwd, k, op) : null,
       el("div", { "class": "links" }, [
         el("span", { "class": "small", text: t("p_link") }),
         P.statusChip(status)

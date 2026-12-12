@@ -175,15 +175,6 @@ ol.pairs { list-style: none; margin: 0; padding: 0; }
 .st-1 { color: var(--s-fwd); border-color: var(--s-fwd); }
 .st-2 { color: var(--s-rev); border-color: var(--s-rev); }
 .st-0 { color: var(--s-none); border-color: var(--s-none); border-style: dashed; font-weight: 500; }
-.nums { display: block; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 1px; }
-.metric-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; }
-.metric-row .lbl { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-.chip[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
-.mdesc { font-size: 13px; color: var(--muted); margin: 0 0 8px; max-width: 760px; }
-table.mtab { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 8px 0; font-variant-numeric: tabular-nums; }
-table.mtab th, table.mtab td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-table.mtab td.v { text-align: right; white-space: nowrap; }
-table.mtab th { color: var(--muted); font-weight: 600; }
 .more { display: block; width: 100%; font: inherit; font-size: 14.5px; margin: 12px 0 4px; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); font-weight: 600; cursor: pointer; }
 .more:hover { border-color: var(--accent); }
 
@@ -411,11 +402,6 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
           <label for="op-select" class="small" style="white-space:nowrap" data-i18n="cluster">クラスタ</label>
           <select id="op-select"></select>
         </div>
-        <div class="metric-row" id="metric-row" hidden>
-          <span class="lbl" data-i18n="metric_lbl">順位の付け方</span>
-          <div class="filters" id="metric" role="group" data-i18n-aria="metric_lbl" aria-label="順位の付け方"></div>
-        </div>
-        <p class="mdesc" id="metric-desc" hidden></p>
         <div id="op-detail"></div>
         <div class="list-ctl">
           <input id="q" type="search" data-i18n-ph="q_ph" placeholder="記事名で絞り込む" autocomplete="off" data-i18n-aria="q_aria" aria-label="記事名で絞り込む">
@@ -456,11 +442,6 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
       <input id="art-in" type="search" data-i18n-ph="art_ph" placeholder="記事名" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="art-in-list" aria-autocomplete="list">
       <ul class="sugg" id="art-in-list" role="listbox" hidden></ul>
     </div>
-    <div class="metric-row" id="art-metric-row" hidden>
-      <span class="lbl" data-i18n="metric_lbl">順位の付け方</span>
-      <div class="filters" id="art-metric" role="group" data-i18n-aria="metric_lbl" aria-label="順位の付け方"></div>
-    </div>
-    <p class="mdesc" id="art-metric-desc" hidden></p>
     <div class="art-ctl">
       <div class="filters" id="art-scope" role="group" data-i18n-aria="art_scope_aria" aria-label="対象">
         <button class="chip" type="button" data-scope="top" aria-pressed="true" data-i18n="art_scope_top">各クラスタの上位 1,000 件</button>
@@ -505,8 +486,8 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
 </main>
 
 
-<script id="meta" type="application/json">{"variant":"dh","groups":[{"id":"dh","name":"17 個のクラスタ","name_en":"17 clusters","summary":"名前は生成 AI による仮のものです。","summary_en":"Names are provisional and AI-generated.","operators":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"reciprocity":{"numerator":5803,"denominator":8387}}],"operators":{"0":{"title":"変換しない","title_en":"No transformation","text":"","text_en":"","examples":[["Fascism","->","Fascism and ideology"],["Fascism and ideology","->","Fascism"]],"counts":[246,99,146,509],"top_targets":{"rows":[["List of philosophers born in the 11th through 14th centuries",6,5],["List of philosophers born in the 1st through 10th centuries",6,6],["List of philosophers born in the centuries BC",6,6],["2017 in philosophy",5,0],["2018 in philosophy",5,0],["List of philosophers born in the 15th and 16th centuries",5,5],["Friedrich Nietzsche bibliography",4,1],["List of philosophers born in the 19th century",4,4],["1922 in philosophy",3,0]],"tie":[3,19]},"top_sources":{"rows":[["List of philosophers born in the 17th century",6,6],["List of philosophers born in the 18th century",6,6],["List of philosophers born in the 19th century",5,5],["2016 in philosophy",4,0],["2017 in philosophy",4,0],["2020 in philosophy",4,0],["List of philosophers born in the 15th and 16th centuries",4,4],["Marxist philosophy",4,3],["Philosophy of mathematics",4,3]],"tie":[3,18]},"distinct_targets":840,"distinct_sources":824,"score_min":0.787,"score_max":0.982},"1":{"title":"運動・実践から理論・分野の総称へ","title_en":"From movements and practices to umbrella theories and fields","text":"","text_en":"","examples":[["Philosophy of logic","->","Logic"],["Yoga","->","Yoga (philosophy)"]],"counts":[306,193,127,374],"top_targets":{"rows":[["Feminist theory",22,8],["Philosophy of science",17,13],["Feminist philosophy",16,3],["Feminist sociology",14,0],["Islamic philosophy",14,8],["Epistemology",13,12],["Feminist epistemology",11,4],["Scientific method",10,6],["Feminist metaphysics",9,1]],"tie":[9,2]},"top_sources":{"rows":[["Feminist art movement",13,2],["Feminist political theory",9,3],["Liberal feminism",9,1],["Feminist art movement in the United States",8,0],["Feminist sociology",8,1],["Global feminism",8,1],["Feminism in international relations",7,1],["Feminist constructivism",7,0],["Feminist theory",7,1]],"tie":[6,3]},"distinct_targets":529,"distinct_sources":692,"score_min":0.786,"score_max":0.956},"2":{"title":"伝統の中で下位から上位へ・団体から名祖へ","title_en":"Within traditions, from sub-schools up; from societies to their namesakes","text":"","text_en":"","examples":[["Taoism","->","Taoist philosophy"],["Marxist schools of thought","->","Marxist philosophy"]],"counts":[161,176,158,505],"top_targets":{"rows":[["Hindu philosophy",19,14],["Marxist philosophy",17,10],["Buddhist philosophy",14,11],["Islamic philosophy",14,11],["Chinese philosophy",13,7],["Georg Wilhelm Friedrich Hegel",13,13],["Philosophy of mathematics",11,10],["History of logic",10,3],["Western Marxism",10,6],["Jurisprudence",9,8]],"tie":null},"top_sources":{"rows":[["Marxist schools of thought",8,5],["Confucianism",6,3],["Chinese philosophy",5,2],["Mathematical logic",5,3],["Art",4,2],["Chung-ying Cheng",4,1],["Foundations of mathematics",4,2],["Kabbalah",4,2],["Models of scientific inquiry",4,1]],"tie":[4,5]},"distinct_targets":496,"distinct_sources":769,"score_min":0.825,"score_max":0.955},"3":{"title":"論理学・言語から哲学一般へ","title_en":"From logic and language to philosophy in general","text":"","text_en":"","examples":[["Zhuang Zhou","->","Zhuangzi (book)"],["Jacques Derrida bibliography","->","Jacques Derrida"]],"counts":[348,184,128,340],"top_targets":{"rows":[["Feminist ethics",13,3],["Morality",13,6],["Moral psychology",8,4],["Cultural feminism",7,2],["White feminism",7,1],["Confucianism",6,3],["Nazism",6,6],["Nietzsche: Philosopher, Psychologist, Antichrist",6,3],["Outline of ethics",6,2],["Radical feminism",6,2]],"tie":null},"top_sources":{"rows":[["Moral realism",16,4],["Feminist epistemology",14,1],["Hindu philosophy",13,7],["Feminist philosophy",12,1],["Moral reasoning",12,4],["Ethics",10,9],["Buddhist logico-epistemology",9,6],["Buddhist philosophy",8,6],["Feminist empiricism",7,0],["Feminist theory",7,6]],"tie":null},"distinct_targets":665,"distinct_sources":634,"score_min":0.755,"score_max":0.934},"4":{"title":"学術誌から寄稿者・一覧へ、並列の記事どうし","title_en":"From journals to contributors and lists; parallel articles","text":"","text_en":"","examples":[["Magic (supernatural)","->","History of magic"],["Feminist sociology","->","Feminist theory"]],"counts":[456,113,106,325],"top_targets":{"rows":[["Feminist metaphysics",11,1],["Feminist theory",9,3],["2016 in philosophy",5,0],["Male as norm",5,0],["Martin Heidegger",5,5],["Multiracial feminist theory",5,1],["Parvis Emad",5,2],["Selections from the Writings of Kierkegaard",5,0],["Socialist feminism",5,4],["Thomas Sheehan (philosopher)",5,0]],"tie":null},"top_sources":{"rows":[["Feminist legal theory",24,3],["Feminist ethics",13,0],["Heidegger Studies",11,2],["Feminist sociology",8,2],["2023 in philosophy",7,0],["Environmental ethics",7,3],["Legalism (Chinese philosophy)",7,6],["Buddhist logico-epistemology",6,5],["Feminist justice ethics",5,0],["Sociology of gender",5,1]],"tie":null},"distinct_targets":711,"distinct_sources":701,"score_min":0.776,"score_max":0.943},"5":{"title":"学術誌・学会・事典などの制度へ","title_en":"Toward academic institutions such as journals, societies and encyclopedias","text":"","text_en":"","examples":[["Yoga (philosophy)","->","Yoga"],["Kabbalistic approaches to the sciences and humanities","->","Kabbalah"]],"counts":[467,133,114,286],"top_targets":{"rows":[["List of philosophy journals",25,6],["List of logic journals",13,0],["God in Hinduism",8,1],["Journal of Philosophical Research",8,1],["Philosophical Studies",8,2],["Business and Professional Ethics Journal",7,1],["Contemporary philosophy",7,3],["Journal of the American Philosophical Association",7,2],["Journal of the History of Philosophy",7,0],["Philosophy (journal)",7,1]],"tie":null},"top_sources":{"rows":[["Philosophy of science",13,5],["Yogachara",10,2],["Buddhist philosophy",9,6],["The Journal of Philosophy",9,1],["List of publications in philosophy",8,0],["Science of morality",8,5],["Lexicalist hypothesis",7,1],["Mathematical logic",7,2],["Nondualism",7,4]],"tie":[6,2]},"distinct_targets":597,"distinct_sources":669,"score_min":0.74,"score_max":0.938},"6":{"title":"著作・主題から著者・研究者へ","title_en":"From works and topics to authors and scholars","text":"","text_en":"","examples":[["Søren Kierkegaard","->","Influence and reception of Søren Kierkegaard"],["Communism","->","History of communism"]],"counts":[439,88,169,304],"top_targets":{"rows":[["2019 in philosophy",7,0],["Annemarie Gethmann-Siefert",7,0],["2018 in philosophy",6,0],["Judith Lorber",6,0],["Otto Pöggeler",6,0],["Tu Weiming",6,3],["2017 in philosophy",5,0],["Heidegger Studies",5,1],["Klaus Vieweg",5,1]],"tie":[5,2]},"top_sources":{"rows":[["Islamic philosophy",14,4],["Georg Wilhelm Friedrich Hegel bibliography",13,1],["Georg Wilhelm Friedrich Hegel",12,4],["Heideggerian terminology",8,2],["2011 in philosophy",7,0],["Feminist theory",7,1],["Objectivism",7,6],["French philosophy",6,1],["2015 in philosophy",5,0]],"tie":[5,10]},"distinct_targets":689,"distinct_sources":672,"score_min":0.762,"score_max":0.949},"7":{"title":"古代・中世の記事へ","title_en":"Toward ancient and medieval articles","text":"","text_en":"","examples":[["Influence and reception of Søren Kierkegaard","->","Søren Kierkegaard"],["List of Russian philosophers","->","Russian philosophy"]],"counts":[396,205,90,309],"top_targets":{"rows":[["Plato",31,29],["Ammonius Hermiae",18,4],["Aristotelian ethics",17,6],["Aristotle",16,16],["Anonymous Commentary on Plato's Theaetetus",15,1],["Socrates",14,12],["Nous",12,6],["Phaedrus (dialogue)",12,3],["Symposium (Plato)",11,4],["Theaetetus (dialogue)",11,4]],"tie":null},"top_sources":{"rows":[["List of years in philosophy",17,16],["List of Russian philosophers",14,7],["List of philosophers born in the 20th century",14,7],["History of philosophy",9,6],["Western philosophy",9,7],["Anonymous Commentary on Plato's Theaetetus",7,2],["Commentaries on Plato",7,4],["Platonic epistemology",7,3],["Theophrastus",7,0]],"tie":[6,6]},"distinct_targets":501,"distinct_sources":628,"score_min":0.737,"score_max":0.947},"8":{"title":"学術誌・研究者から主題の分野へ","title_en":"From journals and scholars to their subject fields","text":"","text_en":"","examples":[["Outline of epistemology","->","Epistemology"],["The Banach–Tarski Paradox (book)","->","Banach–Tarski paradox"]],"counts":[388,218,126,268],"top_targets":{"rows":[["Ethics",32,25],["Morality",21,14],["Normative ethics",19,6],["Moral reasoning",14,2],["Environmental ethics",12,4],["Moral psychology",12,8],["Animal ethics",11,5],["Kantian ethics",10,4],["Business ethics",9,8],["Machine ethics",9,1]],"tie":null},"top_sources":{"rows":[["Hindu philosophy",13,5],["Indian philosophy",11,6],["Philosophy of Science (journal)",8,0],["Spanish philosophy",7,2],["Lesbian feminism",6,3],["Moral sense theory",6,2],["Outline of epistemology",6,4],["Polish Journal of Philosophy",6,1],["Heidi Maibom",5,2]],"tie":[5,6]},"distinct_targets":608,"distinct_sources":668,"score_min":0.739,"score_max":0.91},"9":{"title":"宗教・神学の枠から一般の記事へ","title_en":"From religious or theological framings to general articles","text":"","text_en":"","examples":[["Charles Sanders Peirce bibliography","->","Charles Sanders Peirce"],["Integrational linguistics","->","Integrational theory of language"]],"counts":[490,162,126,222],"top_targets":{"rows":[["Radical feminism",9,2],["Feminist theory",8,3],["Cultural feminism",7,0],["Feminist metaphysics",7,0],["Feminist sociology",7,0],["Fascist (insult)",6,2],["Feminist ethics",6,0],["Feminist philosophy",6,0],["Gender studies",6,0],["The State and Revolution",6,1]],"tie":null},"top_sources":{"rows":[["Islamic feminism",32,3],["Feminist theology",26,1],["Christian feminism",24,1],["Marxist–Leninist atheism",16,2],["New feminism",16,1],["Hermeneutics of feminism in Islam",14,2],["Islamic philosophy",12,6],["Jungian interpretation of religion",12,2],["Feminist political theory",11,2],["Relationship between science and religion",11,2]],"tie":null},"distinct_targets":712,"distinct_sources":530,"score_min":0.738,"score_max":0.926},"10":{"title":"限定の付いた記事から一般の記事へ","title_en":"From qualified articles (e.g. Marxist, economic) to general ones","text":"","text_en":"","examples":[["Ethics of artificial intelligence","->","Machine ethics"],["Lacanianism","->","Jacques Lacan"]],"counts":[421,125,144,310],"top_targets":{"rows":[["Feminist theory",11,5],["Feminist ethics",9,0],["Feminist metaphysics",8,1],["Insha-Allah Rahmati",7,0],["List of bioethics centers and institutes",6,0],["Machine ethics",6,3],["Marc Froment-Meurice",6,0],["Bruce Fink (psychoanalyst)",5,0],["Ethics of artificial intelligence",5,2]],"tie":[5,2]},"top_sources":{"rows":[["Socialist feminism",23,4],["Marxist feminism",20,4],["Philosophy of mind",9,2],["Lacanianism",8,4],["Indian philosophy",7,4],["List of Italian philosophers",7,2],["List of feminist philosophers",7,0],["Economic ethics",6,2],["Feminist movement",6,1]],"tie":[5,7]},"distinct_targets":690,"distinct_sources":665,"score_min":0.767,"score_max":0.948},"11":{"title":"開祖・経典から教説・学派へ","title_en":"From founders and scriptures to doctrines and schools","text":"","text_en":"","examples":[["History of communism","->","Communism"],["Taoist philosophy","->","Taoism"]],"counts":[281,155,144,420],"top_targets":{"rows":[["Taoism",12,11],["Art",11,5],["Tattva (Jainism)",11,2],["Philosophy of Søren Kierkegaard",9,1],["Vaisheshika",9,6],["Gender studies",8,2],["Nyaya",8,8],["Buddhist philosophy",7,1],["Vishishtadvaita",7,5],["Yogachara",7,6]],"tie":null},"top_sources":{"rows":[["History of feminism",14,4],["Karl Marx",13,8],["White feminism",10,1],["Feminist movement",8,1],["Jainism",8,5],["Advaita Vedanta",7,6],["Black feminism",7,0],["Indian philosophy",7,5],["The Buddha",7,3],["Vedanta",7,4]],"tie":null},"distinct_targets":654,"distinct_sources":679,"score_min":0.77,"score_max":0.952},"12":{"title":"周辺の記事から傘となる思想名へ","title_en":"From peripheral articles up to umbrella schools of thought","text":"","text_en":"","examples":[["Marxist philosophy","->","Marxist schools of thought"],["Feminist theory","->","Feminist political theory"]],"counts":[362,169,161,308],"top_targets":{"rows":[["Marxist schools of thought",30,0],["Communism",29,13],["Feminist political theory",23,1],["Confucianism",17,14],["Liberal feminism",17,5],["Marxian class theory",17,2],["Socialist feminism",16,7],["History of communism",14,2],["Democracy in Marxism",13,1],["Feminist sociology",13,2]],"tie":null},"top_sources":{"rows":[["Feminist metaphysics",16,2],["Feminist theory",15,10],["Marxist schools of thought",11,7],["Marxist philosophy",10,2],["Economic and Philosophic Manuscripts of 1844",9,2],["God in Hinduism",9,6],["Feminist anthropology",7,1],["Feminist philosophy",7,1],["Foundations of Leninism",7,0]],"tie":[7,4]},"distinct_targets":422,"distinct_sources":583,"score_min":0.78,"score_max":0.944},"13":{"title":"修飾の付いた分野から上位の分野へ","title_en":"From qualified fields to the unqualified parent field","text":"","text_en":"","examples":[["Sufism","->","History of Sufism"],["Jivatva","->","Jiva"]],"counts":[417,123,134,326],"top_targets":{"rows":[["Feminist theory",11,5],["Marxist schools of thought",10,1],["2023 in philosophy",8,0],["1928 in philosophy",7,0],["Gender studies",7,1],["Ingolf U. Dalferth",6,0],["Martin Heidegger",6,6],["Otto Pöggeler",6,1],["1919 in philosophy",5,0]],"tie":[5,11]},"top_sources":{"rows":[["Mind in Eastern philosophy",12,5],["Feminist aesthetics",10,0],["Marxist aesthetics",10,1],["Lectures on Aesthetics",9,3],["2019 in philosophy",8,0],["Ecofeminism",8,1],["Frank Schalow",8,1],["Sociology of gender",8,1],["Philosophy of mind",7,2]],"tie":[6,2]},"distinct_targets":678,"distinct_sources":700,"score_min":0.772,"score_max":0.94},"14":{"title":"特殊から普遍へ（地域・伝統の限定を外す）","title_en":"From the particular to the universal (dropping regional or traditional qualifiers)","text":"","text_en":"","examples":[["History of philosophical pessimism","->","Philosophical pessimism"],["Problem of evil","->","Religious responses to the problem of evil"]],"counts":[350,134,154,362],"top_targets":{"rows":[["2014 in philosophy",10,0],["Western philosophy",10,6],["Definitions of fascism",9,3],["Fascism",6,5],["History of philosophy",6,2],["Liberalism",6,5],["Socrates",6,6],["Søren Kierkegaard bibliography",6,0],["1919 in philosophy",5,0]],"tie":[5,9]},"top_sources":{"rows":[["Eastern philosophy",7,4],["Romanian philosophy",7,3],["2018 in philosophy",6,0],["List of fascist movements",6,2],["Russian philosophy",6,0],["14th century in philosophy",5,0],["Art",5,2],["Chinese Marxist philosophy",5,4],["Chinese philosophy",5,1]],"tie":[4,13]},"distinct_targets":699,"distinct_sources":722,"score_min":0.777,"score_max":0.951},"15":{"title":"創始者・著者・代表的な人物へ","title_en":"Toward founders, authors and representative figures","text":"","text_en":"","examples":[["Confucianism","->","Confucius"],["Philosophy of Marcus Aurelius","->","Marcus Aurelius"]],"counts":[411,120,147,322],"top_targets":{"rows":[["Karl Marx",14,13],["Huangdi Sijing",11,3],["Ibn Abi Jumhur al-Ahsa'i",10,0],["Karl von Hegel",10,2],["Chinese classics",8,3],["Confucius",8,6],["Tao Te Ching",8,7],["Hegel-Archiv",7,5],["Works of Aristotle",7,4]],"tie":[6,2]},"top_sources":{"rows":[["Russian philosophy",12,5],["Epistemology",11,5],["Chinese philosophy",10,6],["Islamic philosophy",10,4],["Taoist philosophy",9,5],["Confucianism",8,6],["Feminist theory",8,0],["Italian philosophy",8,2],["Socrates",8,6]],"tie":[7,3]},"distinct_targets":678,"distinct_sources":656,"score_min":0.734,"score_max":0.92},"16":{"title":"論理学のハブへ","title_en":"Toward logic hubs","text":"","text_en":"","examples":[["Argumentation scheme","->","Argument"],["Foundations of mathematics","->","Mathematical logic"]],"counts":[376,187,124,313],"top_targets":{"rows":[["Propositional logic",76,33],["Logic",57,41],["Philosophy of logic",41,3],["Philosophical logic",36,8],["Proof theory",21,11],["Mathematical logic",18,9],["Argument",16,13],["Interpretation (logic)",14,9],["Consistency",12,9]],"tie":[12,2]},"top_sources":{"rows":[["Feminist bioethics",16,2],["Marxist humanism",16,5],["Analytic philosophy",12,6],["Truth",12,7],["Feminist technoscience",11,0],["Indian logic",11,3],["Robert Stalnaker",9,1],["Conceptions of logic",8,2],["Meaning (philosophy)",8,3],["Philosophy of mathematics",8,6]],"tie":null},"distinct_targets":415,"distinct_sources":539,"score_min":0.758,"score_max":0.906}},"metrics":{"S":{"alpha":0.5,"dir":"data/metric-S/","rows":{"1":1000,"2":1000,"3":1000,"4":1000,"5":1000,"6":1000,"7":1000,"8":1000,"9":1000,"10":1000,"11":1000,"12":1000,"13":1000,"14":1000,"15":1000,"16":1000}},"P":{"alpha":null,"dir":"data/metric-P/","rows":{"1":1000,"2":1000,"3":1000,"4":1000,"5":1000,"6":1000,"7":1000,"8":1000,"9":1000,"10":1000,"11":1000,"12":1000,"13":1000,"14":1000,"15":1000,"16":1000}}},"hub_bins":[[1,4],[5,19],[20,99],[100,null]],"hub":{"0":[[667,422,466],[314,174,176],[19,12,13],[0,0,0]],"1":[[297,205,198],[469,272,223],[234,90,80],[0,0,0]],"2":[[282,221,210],[507,324,324],[211,136,129],[0,0,0]],"3":[[441,256,243],[415,212,175],[144,56,50],[0,0,0]],"4":[[474,239,234],[434,176,171],[92,23,26],[0,0,0]],"5":[[512,236,238],[437,159,142],[51,24,20],[0,0,0]],"6":[[590,261,314],[390,123,150],[20,8,9],[0,0,0]],"7":[[458,251,196],[453,196,161],[89,67,42],[0,0,0]],"8":[[469,235,232],[399,189,127],[132,62,35],[0,0,0]],"9":[[490,228,228],[369,132,93],[141,24,27],[0,0,0]],"10":[[530,258,277],[391,154,153],[79,23,24],[0,0,0]],"11":[[449,279,299],[451,272,228],[100,24,37],[0,0,0]],"12":[[275,155,167],[469,239,209],[256,83,93],[0,0,0]],"13":[[415,224,230],[458,187,179],[127,38,51],[0,0,0]],"14":[[473,270,286],[454,190,197],[73,36,33],[0,0,0]],"15":[[625,281,310],[350,142,143],[25,19,16],[0,0,0]],"16":[[311,191,183],[350,171,152],[339,138,102],[0,0,0]]},"sources":[{"file":"top-pairs.json","sha256":"fe25919b22c196c8038789d512ab25e44aa1981e74a1af91057a00405a26657c"},{"file":"dbcm-s44/k16/state.json","sha256":"fbf88f83e0ede8adff154a5e7d00eae80e1903d11690e8e3fa53a78ba13cb515"},{"file":"metric-top-pairs.json","sha256":"fb27dcb193deac5be46fef78357fc12a9b5b2022d98a578e349e69a7e7f816d2"}],"articles_in_top":6288}</script>
-<script id="bytes" type="application/json">{"data/cluster-00.json":67946,"data/cluster-01.json":61781,"data/cluster-02.json":61923,"data/cluster-03.json":62307,"data/cluster-04.json":64199,"data/cluster-05.json":66176,"data/cluster-06.json":65630,"data/cluster-07.json":60079,"data/cluster-08.json":62381,"data/cluster-09.json":63424,"data/cluster-10.json":63600,"data/cluster-11.json":59264,"data/cluster-12.json":61322,"data/cluster-13.json":62630,"data/cluster-14.json":64378,"data/cluster-15.json":64345,"data/cluster-16.json":60183,"data/degree.json":205997,"data/metric-P/cluster-01.json":62124,"data/metric-P/cluster-02.json":66692,"data/metric-P/cluster-03.json":70604,"data/metric-P/cluster-04.json":65598,"data/metric-P/cluster-05.json":83555,"data/metric-P/cluster-06.json":66716,"data/metric-P/cluster-07.json":87423,"data/metric-P/cluster-08.json":67977,"data/metric-P/cluster-09.json":65723,"data/metric-P/cluster-10.json":83021,"data/metric-P/cluster-11.json":65668,"data/metric-P/cluster-12.json":64994,"data/metric-P/cluster-13.json":64293,"data/metric-P/cluster-14.json":68251,"data/metric-P/cluster-15.json":66539,"data/metric-P/cluster-16.json":63625,"data/metric-S/cluster-01.json":65535,"data/metric-S/cluster-02.json":67659,"data/metric-S/cluster-03.json":69826,"data/metric-S/cluster-04.json":68138,"data/metric-S/cluster-05.json":80164,"data/metric-S/cluster-06.json":71114,"data/metric-S/cluster-07.json":86731,"data/metric-S/cluster-08.json":68234,"data/metric-S/cluster-09.json":69025,"data/metric-S/cluster-10.json":75612,"data/metric-S/cluster-11.json":65433,"data/metric-S/cluster-12.json":66818,"data/metric-S/cluster-13.json":67652,"data/metric-S/cluster-14.json":70295,"data/metric-S/cluster-15.json":68261,"data/metric-S/cluster-16.json":63635,"pairs/emb-00.bin":1536000,"pairs/emb-01.bin":1536000,"pairs/emb-02.bin":1536000,"pairs/emb-03.bin":1536000,"pairs/emb-04.bin":1536000,"pairs/emb-05.bin":1536000,"pairs/emb-06.bin":1536000,"pairs/emb-07.bin":1536000,"pairs/emb-08.bin":1536000,"pairs/emb-09.bin":1536000,"pairs/emb-10.bin":1536000,"pairs/emb-11.bin":1536000,"pairs/emb-12.bin":1536000,"pairs/emb-13.bin":1536000,"pairs/emb-14.bin":1536000,"pairs/emb-15.bin":1536000,"pairs/emb-16.bin":1536000,"pairs/emb-17.bin":397824,"pairs/in-a.bin":8836608,"pairs/in-n.bin":1104576,"pairs/links-off.bin":69040,"pairs/links-tgt.bin":471652,"pairs/meta.json":2636,"pairs/ops.bin":786432,"pairs/titles.json":380039}</script>
+<script id="meta" type="application/json">{"variant":"dh","groups":[{"id":"dh","name":"17 個のクラスタ","name_en":"17 clusters","summary":"名前は生成 AI による仮のものです。","summary_en":"Names are provisional and AI-generated.","operators":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"reciprocity":{"numerator":5803,"denominator":8387}}],"operators":{"0":{"title":"変換しない","title_en":"No transformation","text":"","text_en":"","examples":[["Fascism","->","Fascism and ideology"],["Fascism and ideology","->","Fascism"]],"counts":[246,99,146,509],"top_targets":{"rows":[["List of philosophers born in the 11th through 14th centuries",6,5],["List of philosophers born in the 1st through 10th centuries",6,6],["List of philosophers born in the centuries BC",6,6],["2017 in philosophy",5,0],["2018 in philosophy",5,0],["List of philosophers born in the 15th and 16th centuries",5,5],["Friedrich Nietzsche bibliography",4,1],["List of philosophers born in the 19th century",4,4],["1922 in philosophy",3,0]],"tie":[3,19]},"top_sources":{"rows":[["List of philosophers born in the 17th century",6,6],["List of philosophers born in the 18th century",6,6],["List of philosophers born in the 19th century",5,5],["2016 in philosophy",4,0],["2017 in philosophy",4,0],["2020 in philosophy",4,0],["List of philosophers born in the 15th and 16th centuries",4,4],["Marxist philosophy",4,3],["Philosophy of mathematics",4,3]],"tie":[3,18]},"distinct_targets":840,"distinct_sources":824,"score_min":0.787,"score_max":0.982},"1":{"title":"運動・実践から理論・分野の総称へ","title_en":"From movements and practices to umbrella theories and fields","text":"","text_en":"","examples":[["Philosophy of logic","->","Logic"],["Yoga","->","Yoga (philosophy)"]],"counts":[306,193,127,374],"top_targets":{"rows":[["Feminist theory",22,8],["Philosophy of science",17,13],["Feminist philosophy",16,3],["Feminist sociology",14,0],["Islamic philosophy",14,8],["Epistemology",13,12],["Feminist epistemology",11,4],["Scientific method",10,6],["Feminist metaphysics",9,1]],"tie":[9,2]},"top_sources":{"rows":[["Feminist art movement",13,2],["Feminist political theory",9,3],["Liberal feminism",9,1],["Feminist art movement in the United States",8,0],["Feminist sociology",8,1],["Global feminism",8,1],["Feminism in international relations",7,1],["Feminist constructivism",7,0],["Feminist theory",7,1]],"tie":[6,3]},"distinct_targets":529,"distinct_sources":692,"score_min":0.786,"score_max":0.956},"2":{"title":"伝統の中で下位から上位へ・団体から名祖へ","title_en":"Within traditions, from sub-schools up; from societies to their namesakes","text":"","text_en":"","examples":[["Taoism","->","Taoist philosophy"],["Marxist schools of thought","->","Marxist philosophy"]],"counts":[161,176,158,505],"top_targets":{"rows":[["Hindu philosophy",19,14],["Marxist philosophy",17,10],["Buddhist philosophy",14,11],["Islamic philosophy",14,11],["Chinese philosophy",13,7],["Georg Wilhelm Friedrich Hegel",13,13],["Philosophy of mathematics",11,10],["History of logic",10,3],["Western Marxism",10,6],["Jurisprudence",9,8]],"tie":null},"top_sources":{"rows":[["Marxist schools of thought",8,5],["Confucianism",6,3],["Chinese philosophy",5,2],["Mathematical logic",5,3],["Art",4,2],["Chung-ying Cheng",4,1],["Foundations of mathematics",4,2],["Kabbalah",4,2],["Models of scientific inquiry",4,1]],"tie":[4,5]},"distinct_targets":496,"distinct_sources":769,"score_min":0.825,"score_max":0.955},"3":{"title":"論理学・言語から哲学一般へ","title_en":"From logic and language to philosophy in general","text":"","text_en":"","examples":[["Zhuang Zhou","->","Zhuangzi (book)"],["Jacques Derrida bibliography","->","Jacques Derrida"]],"counts":[348,184,128,340],"top_targets":{"rows":[["Feminist ethics",13,3],["Morality",13,6],["Moral psychology",8,4],["Cultural feminism",7,2],["White feminism",7,1],["Confucianism",6,3],["Nazism",6,6],["Nietzsche: Philosopher, Psychologist, Antichrist",6,3],["Outline of ethics",6,2],["Radical feminism",6,2]],"tie":null},"top_sources":{"rows":[["Moral realism",16,4],["Feminist epistemology",14,1],["Hindu philosophy",13,7],["Feminist philosophy",12,1],["Moral reasoning",12,4],["Ethics",10,9],["Buddhist logico-epistemology",9,6],["Buddhist philosophy",8,6],["Feminist empiricism",7,0],["Feminist theory",7,6]],"tie":null},"distinct_targets":665,"distinct_sources":634,"score_min":0.755,"score_max":0.934},"4":{"title":"学術誌から寄稿者・一覧へ、並列の記事どうし","title_en":"From journals to contributors and lists; parallel articles","text":"","text_en":"","examples":[["Magic (supernatural)","->","History of magic"],["Feminist sociology","->","Feminist theory"]],"counts":[456,113,106,325],"top_targets":{"rows":[["Feminist metaphysics",11,1],["Feminist theory",9,3],["2016 in philosophy",5,0],["Male as norm",5,0],["Martin Heidegger",5,5],["Multiracial feminist theory",5,1],["Parvis Emad",5,2],["Selections from the Writings of Kierkegaard",5,0],["Socialist feminism",5,4],["Thomas Sheehan (philosopher)",5,0]],"tie":null},"top_sources":{"rows":[["Feminist legal theory",24,3],["Feminist ethics",13,0],["Heidegger Studies",11,2],["Feminist sociology",8,2],["2023 in philosophy",7,0],["Environmental ethics",7,3],["Legalism (Chinese philosophy)",7,6],["Buddhist logico-epistemology",6,5],["Feminist justice ethics",5,0],["Sociology of gender",5,1]],"tie":null},"distinct_targets":711,"distinct_sources":701,"score_min":0.776,"score_max":0.943},"5":{"title":"学術誌・学会・事典などの制度へ","title_en":"Toward academic institutions such as journals, societies and encyclopedias","text":"","text_en":"","examples":[["Yoga (philosophy)","->","Yoga"],["Kabbalistic approaches to the sciences and humanities","->","Kabbalah"]],"counts":[467,133,114,286],"top_targets":{"rows":[["List of philosophy journals",25,6],["List of logic journals",13,0],["God in Hinduism",8,1],["Journal of Philosophical Research",8,1],["Philosophical Studies",8,2],["Business and Professional Ethics Journal",7,1],["Contemporary philosophy",7,3],["Journal of the American Philosophical Association",7,2],["Journal of the History of Philosophy",7,0],["Philosophy (journal)",7,1]],"tie":null},"top_sources":{"rows":[["Philosophy of science",13,5],["Yogachara",10,2],["Buddhist philosophy",9,6],["The Journal of Philosophy",9,1],["List of publications in philosophy",8,0],["Science of morality",8,5],["Lexicalist hypothesis",7,1],["Mathematical logic",7,2],["Nondualism",7,4]],"tie":[6,2]},"distinct_targets":597,"distinct_sources":669,"score_min":0.74,"score_max":0.938},"6":{"title":"著作・主題から著者・研究者へ","title_en":"From works and topics to authors and scholars","text":"","text_en":"","examples":[["Søren Kierkegaard","->","Influence and reception of Søren Kierkegaard"],["Communism","->","History of communism"]],"counts":[439,88,169,304],"top_targets":{"rows":[["2019 in philosophy",7,0],["Annemarie Gethmann-Siefert",7,0],["2018 in philosophy",6,0],["Judith Lorber",6,0],["Otto Pöggeler",6,0],["Tu Weiming",6,3],["2017 in philosophy",5,0],["Heidegger Studies",5,1],["Klaus Vieweg",5,1]],"tie":[5,2]},"top_sources":{"rows":[["Islamic philosophy",14,4],["Georg Wilhelm Friedrich Hegel bibliography",13,1],["Georg Wilhelm Friedrich Hegel",12,4],["Heideggerian terminology",8,2],["2011 in philosophy",7,0],["Feminist theory",7,1],["Objectivism",7,6],["French philosophy",6,1],["2015 in philosophy",5,0]],"tie":[5,10]},"distinct_targets":689,"distinct_sources":672,"score_min":0.762,"score_max":0.949},"7":{"title":"古代・中世の記事へ","title_en":"Toward ancient and medieval articles","text":"","text_en":"","examples":[["Influence and reception of Søren Kierkegaard","->","Søren Kierkegaard"],["List of Russian philosophers","->","Russian philosophy"]],"counts":[396,205,90,309],"top_targets":{"rows":[["Plato",31,29],["Ammonius Hermiae",18,4],["Aristotelian ethics",17,6],["Aristotle",16,16],["Anonymous Commentary on Plato's Theaetetus",15,1],["Socrates",14,12],["Nous",12,6],["Phaedrus (dialogue)",12,3],["Symposium (Plato)",11,4],["Theaetetus (dialogue)",11,4]],"tie":null},"top_sources":{"rows":[["List of years in philosophy",17,16],["List of Russian philosophers",14,7],["List of philosophers born in the 20th century",14,7],["History of philosophy",9,6],["Western philosophy",9,7],["Anonymous Commentary on Plato's Theaetetus",7,2],["Commentaries on Plato",7,4],["Platonic epistemology",7,3],["Theophrastus",7,0]],"tie":[6,6]},"distinct_targets":501,"distinct_sources":628,"score_min":0.737,"score_max":0.947},"8":{"title":"学術誌・研究者から主題の分野へ","title_en":"From journals and scholars to their subject fields","text":"","text_en":"","examples":[["Outline of epistemology","->","Epistemology"],["The Banach–Tarski Paradox (book)","->","Banach–Tarski paradox"]],"counts":[388,218,126,268],"top_targets":{"rows":[["Ethics",32,25],["Morality",21,14],["Normative ethics",19,6],["Moral reasoning",14,2],["Environmental ethics",12,4],["Moral psychology",12,8],["Animal ethics",11,5],["Kantian ethics",10,4],["Business ethics",9,8],["Machine ethics",9,1]],"tie":null},"top_sources":{"rows":[["Hindu philosophy",13,5],["Indian philosophy",11,6],["Philosophy of Science (journal)",8,0],["Spanish philosophy",7,2],["Lesbian feminism",6,3],["Moral sense theory",6,2],["Outline of epistemology",6,4],["Polish Journal of Philosophy",6,1],["Heidi Maibom",5,2]],"tie":[5,6]},"distinct_targets":608,"distinct_sources":668,"score_min":0.739,"score_max":0.91},"9":{"title":"宗教・神学の枠から一般の記事へ","title_en":"From religious or theological framings to general articles","text":"","text_en":"","examples":[["Charles Sanders Peirce bibliography","->","Charles Sanders Peirce"],["Integrational linguistics","->","Integrational theory of language"]],"counts":[490,162,126,222],"top_targets":{"rows":[["Radical feminism",9,2],["Feminist theory",8,3],["Cultural feminism",7,0],["Feminist metaphysics",7,0],["Feminist sociology",7,0],["Fascist (insult)",6,2],["Feminist ethics",6,0],["Feminist philosophy",6,0],["Gender studies",6,0],["The State and Revolution",6,1]],"tie":null},"top_sources":{"rows":[["Islamic feminism",32,3],["Feminist theology",26,1],["Christian feminism",24,1],["Marxist–Leninist atheism",16,2],["New feminism",16,1],["Hermeneutics of feminism in Islam",14,2],["Islamic philosophy",12,6],["Jungian interpretation of religion",12,2],["Feminist political theory",11,2],["Relationship between science and religion",11,2]],"tie":null},"distinct_targets":712,"distinct_sources":530,"score_min":0.738,"score_max":0.926},"10":{"title":"限定の付いた記事から一般の記事へ","title_en":"From qualified articles (e.g. Marxist, economic) to general ones","text":"","text_en":"","examples":[["Ethics of artificial intelligence","->","Machine ethics"],["Lacanianism","->","Jacques Lacan"]],"counts":[421,125,144,310],"top_targets":{"rows":[["Feminist theory",11,5],["Feminist ethics",9,0],["Feminist metaphysics",8,1],["Insha-Allah Rahmati",7,0],["List of bioethics centers and institutes",6,0],["Machine ethics",6,3],["Marc Froment-Meurice",6,0],["Bruce Fink (psychoanalyst)",5,0],["Ethics of artificial intelligence",5,2]],"tie":[5,2]},"top_sources":{"rows":[["Socialist feminism",23,4],["Marxist feminism",20,4],["Philosophy of mind",9,2],["Lacanianism",8,4],["Indian philosophy",7,4],["List of Italian philosophers",7,2],["List of feminist philosophers",7,0],["Economic ethics",6,2],["Feminist movement",6,1]],"tie":[5,7]},"distinct_targets":690,"distinct_sources":665,"score_min":0.767,"score_max":0.948},"11":{"title":"開祖・経典から教説・学派へ","title_en":"From founders and scriptures to doctrines and schools","text":"","text_en":"","examples":[["History of communism","->","Communism"],["Taoist philosophy","->","Taoism"]],"counts":[281,155,144,420],"top_targets":{"rows":[["Taoism",12,11],["Art",11,5],["Tattva (Jainism)",11,2],["Philosophy of Søren Kierkegaard",9,1],["Vaisheshika",9,6],["Gender studies",8,2],["Nyaya",8,8],["Buddhist philosophy",7,1],["Vishishtadvaita",7,5],["Yogachara",7,6]],"tie":null},"top_sources":{"rows":[["History of feminism",14,4],["Karl Marx",13,8],["White feminism",10,1],["Feminist movement",8,1],["Jainism",8,5],["Advaita Vedanta",7,6],["Black feminism",7,0],["Indian philosophy",7,5],["The Buddha",7,3],["Vedanta",7,4]],"tie":null},"distinct_targets":654,"distinct_sources":679,"score_min":0.77,"score_max":0.952},"12":{"title":"周辺の記事から傘となる思想名へ","title_en":"From peripheral articles up to umbrella schools of thought","text":"","text_en":"","examples":[["Marxist philosophy","->","Marxist schools of thought"],["Feminist theory","->","Feminist political theory"]],"counts":[362,169,161,308],"top_targets":{"rows":[["Marxist schools of thought",30,0],["Communism",29,13],["Feminist political theory",23,1],["Confucianism",17,14],["Liberal feminism",17,5],["Marxian class theory",17,2],["Socialist feminism",16,7],["History of communism",14,2],["Democracy in Marxism",13,1],["Feminist sociology",13,2]],"tie":null},"top_sources":{"rows":[["Feminist metaphysics",16,2],["Feminist theory",15,10],["Marxist schools of thought",11,7],["Marxist philosophy",10,2],["Economic and Philosophic Manuscripts of 1844",9,2],["God in Hinduism",9,6],["Feminist anthropology",7,1],["Feminist philosophy",7,1],["Foundations of Leninism",7,0]],"tie":[7,4]},"distinct_targets":422,"distinct_sources":583,"score_min":0.78,"score_max":0.944},"13":{"title":"修飾の付いた分野から上位の分野へ","title_en":"From qualified fields to the unqualified parent field","text":"","text_en":"","examples":[["Sufism","->","History of Sufism"],["Jivatva","->","Jiva"]],"counts":[417,123,134,326],"top_targets":{"rows":[["Feminist theory",11,5],["Marxist schools of thought",10,1],["2023 in philosophy",8,0],["1928 in philosophy",7,0],["Gender studies",7,1],["Ingolf U. Dalferth",6,0],["Martin Heidegger",6,6],["Otto Pöggeler",6,1],["1919 in philosophy",5,0]],"tie":[5,11]},"top_sources":{"rows":[["Mind in Eastern philosophy",12,5],["Feminist aesthetics",10,0],["Marxist aesthetics",10,1],["Lectures on Aesthetics",9,3],["2019 in philosophy",8,0],["Ecofeminism",8,1],["Frank Schalow",8,1],["Sociology of gender",8,1],["Philosophy of mind",7,2]],"tie":[6,2]},"distinct_targets":678,"distinct_sources":700,"score_min":0.772,"score_max":0.94},"14":{"title":"特殊から普遍へ（地域・伝統の限定を外す）","title_en":"From the particular to the universal (dropping regional or traditional qualifiers)","text":"","text_en":"","examples":[["History of philosophical pessimism","->","Philosophical pessimism"],["Problem of evil","->","Religious responses to the problem of evil"]],"counts":[350,134,154,362],"top_targets":{"rows":[["2014 in philosophy",10,0],["Western philosophy",10,6],["Definitions of fascism",9,3],["Fascism",6,5],["History of philosophy",6,2],["Liberalism",6,5],["Socrates",6,6],["Søren Kierkegaard bibliography",6,0],["1919 in philosophy",5,0]],"tie":[5,9]},"top_sources":{"rows":[["Eastern philosophy",7,4],["Romanian philosophy",7,3],["2018 in philosophy",6,0],["List of fascist movements",6,2],["Russian philosophy",6,0],["14th century in philosophy",5,0],["Art",5,2],["Chinese Marxist philosophy",5,4],["Chinese philosophy",5,1]],"tie":[4,13]},"distinct_targets":699,"distinct_sources":722,"score_min":0.777,"score_max":0.951},"15":{"title":"創始者・著者・代表的な人物へ","title_en":"Toward founders, authors and representative figures","text":"","text_en":"","examples":[["Confucianism","->","Confucius"],["Philosophy of Marcus Aurelius","->","Marcus Aurelius"]],"counts":[411,120,147,322],"top_targets":{"rows":[["Karl Marx",14,13],["Huangdi Sijing",11,3],["Ibn Abi Jumhur al-Ahsa'i",10,0],["Karl von Hegel",10,2],["Chinese classics",8,3],["Confucius",8,6],["Tao Te Ching",8,7],["Hegel-Archiv",7,5],["Works of Aristotle",7,4]],"tie":[6,2]},"top_sources":{"rows":[["Russian philosophy",12,5],["Epistemology",11,5],["Chinese philosophy",10,6],["Islamic philosophy",10,4],["Taoist philosophy",9,5],["Confucianism",8,6],["Feminist theory",8,0],["Italian philosophy",8,2],["Socrates",8,6]],"tie":[7,3]},"distinct_targets":678,"distinct_sources":656,"score_min":0.734,"score_max":0.92},"16":{"title":"論理学のハブへ","title_en":"Toward logic hubs","text":"","text_en":"","examples":[["Argumentation scheme","->","Argument"],["Foundations of mathematics","->","Mathematical logic"]],"counts":[376,187,124,313],"top_targets":{"rows":[["Propositional logic",76,33],["Logic",57,41],["Philosophy of logic",41,3],["Philosophical logic",36,8],["Proof theory",21,11],["Mathematical logic",18,9],["Argument",16,13],["Interpretation (logic)",14,9],["Consistency",12,9]],"tie":[12,2]},"top_sources":{"rows":[["Feminist bioethics",16,2],["Marxist humanism",16,5],["Analytic philosophy",12,6],["Truth",12,7],["Feminist technoscience",11,0],["Indian logic",11,3],["Robert Stalnaker",9,1],["Conceptions of logic",8,2],["Meaning (philosophy)",8,3],["Philosophy of mathematics",8,6]],"tie":null},"distinct_targets":415,"distinct_sources":539,"score_min":0.758,"score_max":0.906}},"hub_bins":[[1,4],[5,19],[20,99],[100,null]],"hub":{"0":[[667,422,466],[314,174,176],[19,12,13],[0,0,0]],"1":[[297,205,198],[469,272,223],[234,90,80],[0,0,0]],"2":[[282,221,210],[507,324,324],[211,136,129],[0,0,0]],"3":[[441,256,243],[415,212,175],[144,56,50],[0,0,0]],"4":[[474,239,234],[434,176,171],[92,23,26],[0,0,0]],"5":[[512,236,238],[437,159,142],[51,24,20],[0,0,0]],"6":[[590,261,314],[390,123,150],[20,8,9],[0,0,0]],"7":[[458,251,196],[453,196,161],[89,67,42],[0,0,0]],"8":[[469,235,232],[399,189,127],[132,62,35],[0,0,0]],"9":[[490,228,228],[369,132,93],[141,24,27],[0,0,0]],"10":[[530,258,277],[391,154,153],[79,23,24],[0,0,0]],"11":[[449,279,299],[451,272,228],[100,24,37],[0,0,0]],"12":[[275,155,167],[469,239,209],[256,83,93],[0,0,0]],"13":[[415,224,230],[458,187,179],[127,38,51],[0,0,0]],"14":[[473,270,286],[454,190,197],[73,36,33],[0,0,0]],"15":[[625,281,310],[350,142,143],[25,19,16],[0,0,0]],"16":[[311,191,183],[350,171,152],[339,138,102],[0,0,0]]},"sources":[{"file":"top-pairs.json","sha256":"fe25919b22c196c8038789d512ab25e44aa1981e74a1af91057a00405a26657c"},{"file":"dbcm-s44/k16/state.json","sha256":"fbf88f83e0ede8adff154a5e7d00eae80e1903d11690e8e3fa53a78ba13cb515"}],"articles_in_top":6288}</script>
+<script id="bytes" type="application/json">{"data/cluster-00.json":61023,"data/cluster-01.json":54874,"data/cluster-02.json":55001,"data/cluster-03.json":55414,"data/cluster-04.json":57298,"data/cluster-05.json":59252,"data/cluster-06.json":58715,"data/cluster-07.json":53177,"data/cluster-08.json":55480,"data/cluster-09.json":56488,"data/cluster-10.json":56696,"data/cluster-11.json":52342,"data/cluster-12.json":54413,"data/cluster-13.json":55745,"data/cluster-14.json":57467,"data/cluster-15.json":57439,"data/cluster-16.json":53268,"data/degree.json":162637,"pairs/emb-00.bin":1536000,"pairs/emb-01.bin":1536000,"pairs/emb-02.bin":1536000,"pairs/emb-03.bin":1536000,"pairs/emb-04.bin":1536000,"pairs/emb-05.bin":1536000,"pairs/emb-06.bin":1536000,"pairs/emb-07.bin":1536000,"pairs/emb-08.bin":1536000,"pairs/emb-09.bin":1536000,"pairs/emb-10.bin":1536000,"pairs/emb-11.bin":1536000,"pairs/emb-12.bin":1536000,"pairs/emb-13.bin":1536000,"pairs/emb-14.bin":1536000,"pairs/emb-15.bin":1536000,"pairs/emb-16.bin":1536000,"pairs/emb-17.bin":397824,"pairs/in-a.bin":8836608,"pairs/in-n.bin":1104576,"pairs/links-off.bin":69040,"pairs/links-tgt.bin":471652,"pairs/meta.json":2636,"pairs/ops.bin":786432,"pairs/titles.json":380039}</script>
 <script>
 (function () {
   "use strict";
@@ -519,7 +500,7 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
   // 初回に読み込む量：記事から探す＝上位対の一覧と次数、2 記事＝記事名・変換・リンクと 2 記事分の文書ベクトル。
   function loadSize(kind) {
     var names = Object.keys(BYTES);
-    if (kind === "article") return bytesOf(names.filter(function (n) { return /^data\/(cluster-\d+|degree)\.json$/.test(n); }));
+    if (kind === "article") return bytesOf(names.filter(function (n) { return n.indexOf("data/") === 0; }));
     if (kind === "full") return bytesOf(names.filter(function (n) { return n.indexOf("pairs/") === 0 && n !== "pairs/meta.json"; }));
     return bytesOf(["pairs/titles.json", "pairs/ops.bin", "pairs/links-off.bin", "pairs/links-tgt.bin"]) + 2 * (BYTES["pairs/emb-00.bin"] || 0);
   }
@@ -767,22 +748,7 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
         hub_all: "すべてのクラスタ",
         feat_clusters: "クラスタごとに仮の名前と上位の例を示し、評価値の高い記事対 1,000 件と実際のリンクの有無を一覧にする。記事名や実際のリンクの有無で絞り込める",
         feat_hub: "上位対のうち実際にリンクがある割合を、リンク先が上位対に現れる回数ごとに示す",
-        foot: "データ: 代表の当てはめ（K = 16、r = 8、λ = 7.0 × 10⁻⁵、リンクの重みあり）による全記事対の上位。各ファイルの SHA-256 は",
-        metric_lbl: "順位の付け方",
-        m_C: "変換後の類似度", m_S: "補正類似度", m_P: "作用重視の評価値",
-        m_C_d: "変換後のリンク元とリンク先のコサイン類似度 cₖ の順（これまでの順位）。",
-        m_S_d: "cₖ − 0.5 c₀ の順。c₀ は変換前の 2 記事のコサイン類似度で、もともと近い対の点を半分だけ割り引きます。",
-        m_P_d: "max(0, cₖ) × max(0, cₖ − c₀) の順。変換後に近く、しかも変換で近づいた対ほど上位になります。改善が正の対だけを載せます。",
-        m_same: "どの順位でも、対の所属するクラスタ（cₖ が最大のクラスタ）は変わりません。",
-        m_c0_only: "クラスタ 0 は変換しないので改善が 0 になり、これまでの順位だけを載せています。",
-        m_short: "改善が正の対は {0} 件だけなので、そのすべてを載せています。",
-        nums: "変換前 {0} → 変換後 {1}（{2}）",
-        nums_title: "変換前の類似度 c₀ → 変換後の類似度 cₖ（改善 cₖ − c₀）",
-        score_title_C: "変換後の類似度 cₖ", score_title_S: "補正類似度 cₖ − 0.5 c₀", score_title_P: "作用重視の評価値 max(0, cₖ) × max(0, cₖ − c₀)",
-        p_c0: "変換前の類似度 c₀", p_ck: "変換後の類似度 cₖ（クラスタ {0}）", p_gain: "改善 cₖ − c₀",
-        p_mh: "順位の付け方", p_mv: "値", p_mt: "クラスタ {0} の上位 1,000 件",
-        p_rank_in: "{0} 位", p_rank_out: "入らない（最下位 {0}）", p_rank_all: "入らない（改善が正の {0} 件すべてを載せています）",
-        p_na0: "対象外（クラスタ 0）", p_naP: "対象外（改善が正でない）"
+        foot: "データ: 代表の当てはめ（K = 16、r = 8、λ = 7.0 × 10⁻⁵、リンクの重みあり）による全記事対の上位。各ファイルの SHA-256 は"
       },
       en: {
         title: "Seventeen clusters of the revised model",
@@ -803,22 +769,7 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
         hub_all: "All clusters",
         feat_clusters: "Each cluster's provisional name and top examples, with its 1,000 highest-scoring article pairs and whether each pair is actually linked; filter by title or by link",
         feat_hub: "Among the top pairs, the share actually linked, by how often the target appears among top pairs",
-        foot: "Data: top pairs over all article pairs under the representative fit (K = 16, r = 8, λ = 7.0 × 10⁻⁵, weighted links). SHA-256 of each file:",
-        metric_lbl: "Ranking",
-        m_C: "Transformed similarity", m_S: "Adjusted similarity", m_P: "Transformation-weighted score",
-        m_C_d: "Ranked by the cosine similarity cₖ between the transformed source and the target (the original ranking).",
-        m_S_d: "Ranked by cₖ − 0.5 c₀, where c₀ is the cosine similarity of the two articles before the transformation: pairs that were already close lose half of that closeness.",
-        m_P_d: "Ranked by max(0, cₖ) × max(0, cₖ − c₀): pairs that are close after the transformation and were brought closer by it rank high. Only pairs with a positive gain are listed.",
-        m_same: "Under every ranking a pair stays in the same cluster (the one with the largest cₖ).",
-        m_c0_only: "Cluster 0 does not transform, so its gain is zero; only the original ranking is listed.",
-        m_short: "Only {0} pairs have a positive gain; all of them are listed.",
-        nums: "before {0} → after {1} ({2})",
-        nums_title: "Similarity before c₀ → after cₖ (gain cₖ − c₀)",
-        score_title_C: "Transformed similarity cₖ", score_title_S: "Adjusted similarity cₖ − 0.5 c₀", score_title_P: "Transformation-weighted score max(0, cₖ) × max(0, cₖ − c₀)",
-        p_c0: "Similarity before, c₀", p_ck: "Similarity after, cₖ (cluster {0})", p_gain: "Gain cₖ − c₀",
-        p_mh: "Ranking", p_mv: "Value", p_mt: "Top 1,000 of cluster {0}",
-        p_rank_in: "#{0}", p_rank_out: "Not in (last: {0})", p_rank_all: "Not in (all {0} pairs with a positive gain are listed)",
-        p_na0: "Not ranked (cluster 0)", p_naP: "Not ranked (gain not positive)"
+        foot: "Data: top pairs over all article pairs under the representative fit (K = 16, r = 8, λ = 7.0 × 10⁻⁵, weighted links). SHA-256 of each file:"
       }
     }
   };
@@ -1114,92 +1065,27 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
     return -1;
   }
 
-  // ── 順位の付け方（指標）。C＝変換後の類似度（従来）、S＝補正類似度、P＝作用重視の評価値（改良版のみ）。
-  // 対の所属（cₖ が最大のクラスタ）はどの指標でも同じで、指標はクラスタの中の順位だけを変える。
-  // クラスタ 0 は改善が 0 なので従来の順位（C）だけ。
-  var METRICS = META.metrics ? ["C"].concat(Object.keys(META.metrics)) : ["C"];
-  var METRIC = "C";
-  function metricOf(op) { return op === 0 ? "C" : METRIC; }
-  function metricOps(m) { return m === "C" ? OPS : OPS.filter(function (op) { return op !== 0; }); }
-  function f3(x) { return (x < 0 ? "−" : "") + Math.abs(x).toFixed(3); }
-  function signed(x) { return (x < 0 ? "−" : "+") + Math.abs(x).toFixed(3); }
-
   // ── データ（クラスタごとの上位 1,000 件）
-  // 行は [リンク元, リンク先, 指標の値, リンクの有無, 順位, 検索用の文字列, c₀, cₖ] にそろえる（c₀ がなければ null）。
   var cache = {}, pending = {};
-  function load(op, m) {
-    m = m || "C";
-    var key = m + ":" + op;
-    if (cache[key]) return Promise.resolve(cache[key]);
-    if (pending[key]) return pending[key];
-    var file = "cluster-" + (op < 10 ? "0" : "") + op + ".json";
-    var name = m === "C" ? "data/" + file : META.metrics[m].dir + file;
-    pending[key] = fetchTracked(name, "json").then(function (d) {
-      d.rows.forEach(function (row, i) {
-        var c0 = row.length > 4 ? row[4] : null, ck = m === "C" ? row[2] : row[5];
-        row.length = 4;
-        row.push(i + 1, fold(row[0] + "\u0000" + row[1]), c0, ck);
-      });
-      cache[key] = d.rows;
+  function load(op) {
+    if (cache[op]) return Promise.resolve(cache[op]);
+    if (pending[op]) return pending[op];
+    var name = "data/cluster-" + (op < 10 ? "0" : "") + op + ".json";
+    pending[op] = fetchTracked(name, "json").then(function (d) {
+      d.rows.forEach(function (row, i) { row.push(i + 1, fold(row[0] + "\u0000" + row[1])); });
+      cache[op] = d.rows;
       return d.rows;
     });
-    pending[key].catch(function () { delete pending[key]; });
-    return pending[key];
+    return pending[op];
   }
-  function rowsOf(op, m) { return cache[(m || "C") + ":" + op]; }
-  var allPromise = {};
-  function loadAll(m) {
-    if (!allPromise[m]) {
-      allPromise[m] = Promise.all(metricOps(m).map(function (op) { return load(op, m); }));
-      allPromise[m].catch(function () { delete allPromise[m]; });
+  var allPromise = null;
+  function loadAll() {
+    if (!allPromise) {
+      var ops = [];
+      ops = OPS.slice();
+      allPromise = Promise.all(ops.map(load));
     }
-    return allPromise[m];
-  }
-  // 指標の切り替え（クラスタと上位対・記事から探すで共通）
-  function buildMetric(boxId, op) {
-    var box = $(boxId);
-    if (!box) return;
-    box.textContent = "";
-    METRICS.forEach(function (m) {
-      var off = op === 0 && m !== "C";
-      var b = el("button", { "class": "chip", type: "button", "data-m": m, "aria-pressed": m === (op === 0 ? "C" : METRIC) ? "true" : "false" }, [t("m_" + m)]);
-      if (off) { b.setAttribute("aria-disabled", "true"); b.title = t("m_c0_only"); }
-      b.addEventListener("click", function () { if (!off) setMetric(m); });
-      box.appendChild(b);
-    });
-  }
-  function metricDesc(m, op) {
-    if (op === 0 && METRIC !== "C") return t("m_c0_only");
-    var s = t("m_" + m + "_d");
-    var rows = m !== "C" && op !== undefined && META.metrics[m].rows[op];
-    var sep = LANG === "en" ? " " : "";
-    if (rows && rows < 1000) s += sep + t("m_short", num(rows));
-    return s + (m !== "C" ? sep + t("m_same") : "");
-  }
-  function renderMetricUI() {
-    var on = METRICS.length > 1;
-    $("metric-row").hidden = $("art-metric-row").hidden = !on;
-    if (!on) { $("metric-desc").hidden = $("art-metric-desc").hidden = true; return; }
-    buildMetric("metric", state.op);
-    buildMetric("art-metric");
-    $("metric-desc").hidden = false;
-    $("metric-desc").textContent = metricDesc(metricOf(state.op), state.op);
-    $("art-metric-desc").hidden = METRIC === "C";
-    $("art-metric-desc").textContent = METRIC === "C" ? "" : metricDesc(METRIC);
-  }
-  function setMetric(m) {
-    if (m === METRIC || METRICS.indexOf(m) < 0) return;
-    METRIC = m;
-    renderMetricUI();
-    // クラスタの一覧：絞り込みは保ったまま、選んだ指標の一覧を読み直す。
-    var mine = ++token, op = state.op;
-    renderDetail(op);
-    $("status").textContent = t("loading");
-    load(op, metricOf(op)).then(function () { if (mine === token) refresh(); }, function (err) {
-      if (mine === token) $("status").textContent = t("load_fail", err.message);
-    });
-    // 記事から探す：開いている記事を、選んだ指標で表示し直す。
-    if (artCurrent || artOffer) showArticle(artCurrent || artOffer, false, true);
+    return allPromise;
   }
 
   // ── 関係群とクラスタ（A2）
@@ -1319,7 +1205,6 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
     state.target = null;
     state.source = null;
     buildFilters();
-    renderMetricUI();
     renderDetail(op);
     if (!keepHash) {
       try { if (currentTab === "clusters") history.replaceState(null, "", location.pathname + location.search + "#op-" + op); } catch (e) { /* file:// などでは無視 */ }
@@ -1329,17 +1214,17 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
     $("pairs").textContent = "";
     $("more").hidden = true;
     $("status").textContent = t("loading");
-    load(op, metricOf(op)).then(function () { if (mine === token) refresh(); }, function (err) {
+    load(op).then(function () { if (mine === token) refresh(); }, function (err) {
       if (mine === token) $("status").textContent = t("load_fail", err.message);
     });
   }
   function clusterHash() {
-    return "#op-" + state.op + (METRIC !== "C" ? "&r=" + METRIC : "") + (state.filter !== "all" ? "&f=" + state.filter : "") +
+    return "#op-" + state.op + (state.filter !== "all" ? "&f=" + state.filter : "") +
       (state.source !== null ? "&s=" + encodeURIComponent(state.source) : "") +
       (state.target !== null ? "&t=" + encodeURIComponent(state.target) : "");
   }
   function refresh() {
-    var rows = rowsOf(state.op, metricOf(state.op));
+    var rows = cache[state.op];
     if (!rows) return;
     try { if (currentTab === "clusters" && location.hash !== clusterHash()) history.replaceState(null, "", location.pathname + location.search + clusterHash()); } catch (e) { /* file:// などでは無視 */ }
     var q = fold(state.query.trim());
@@ -1361,15 +1246,6 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
     $("pairs").textContent = "";
     showMore();
   }
-  // 変換前・変換後・改善の併記（c₀ のないデータでは出さない）
-  function numsNode(r) {
-    if (r[6] === null || r[6] === undefined) return null;
-    return el("span", { "class": "nums", title: t("nums_title"), text: t("nums", f3(r[6]), f3(r[7]), signed(r[7] - r[6])) });
-  }
-  function scoreNode(r, m) {
-    var title = METRICS.length > 1 ? t("score_title_" + m) : t("score_title");
-    return el("span", { "class": "score", title: title, text: f3(r[2]) });
-  }
   function showMore() {
     var list = state.list;
     var frag = document.createDocumentFragment();
@@ -1378,8 +1254,8 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
       var r = list[i];
       frag.appendChild(el("li", { "class": "pair" }, [
         el("span", { "class": "rank", text: String(r[4]) }),
-        el("span", { "class": "titles" }, [articleNode(r[0]), el("span", { "class": "arrow", text: "→", "aria-label": t("from") }), articleNode(r[1]), numsNode(r)]),
-        el("span", { "class": "side" }, [statusChip(r[3]), scoreNode(r, metricOf(state.op))])
+        el("span", { "class": "titles" }, [articleNode(r[0]), el("span", { "class": "arrow", text: "→", "aria-label": t("from") }), articleNode(r[1])]),
+        el("span", { "class": "side" }, [statusChip(r[3]), el("span", { "class": "score", title: t("score_title"), text: r[2].toFixed(3) })])
       ]));
     }
     $("pairs").appendChild(frag);
@@ -1471,35 +1347,31 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
 
   // ── 記事から探す（C1）
   var artScope = "top", artLink = "all", artOp = null, artAll = null, artToken = 0, artOffer = null;
-  var degPromise = null, artDegree = null, artWeight = null, artIndex = null, artTitles = null, artFolded = null, artCurrent = null, artExpanded = {};
-  var ARTX = {}, artMetric = null;  // 指標ごとの記事の索引
-  function buildArtIndex(m) {
-    var index = {};
-    metricOps(m).forEach(function (op) {
-      rowsOf(op, m).forEach(function (r) {
-        (index[r[0]] = index[r[0]] || { out: [], inn: [] }).out.push([op, r]);
-        (index[r[1]] = index[r[1]] || { out: [], inn: [] }).inn.push([op, r]);
+  var degPromise = null, artDegree = null, artWeight = null, artIndex = null, artTitles = null, artFolded = null, targetCount = null, artCurrent = null, artExpanded = {};
+  function buildArtIndex() {
+    artIndex = {};
+    targetCount = {};
+    OPS.forEach(function (op) {
+      cache[op].forEach(function (r) {
+        (artIndex[r[0]] = artIndex[r[0]] || { out: [], inn: [] }).out.push([op, r]);
+        (artIndex[r[1]] = artIndex[r[1]] || { out: [], inn: [] }).inn.push([op, r]);
+        targetCount[r[1]] = (targetCount[r[1]] || 0) + 1;
       });
     });
-    var titles = Object.keys(index).sort(function (a, b) { return a.localeCompare(b, "en"); });
-    Object.keys(index).forEach(function (k) {
+    artTitles = Object.keys(artIndex).sort(function (a, b) { return a.localeCompare(b, "en"); });
+    artFolded = artTitles.map(fold);
+    artWeight = artTitles.map(function (x) { return artDegree[x] || 0; });
+    Object.keys(artIndex).forEach(function (k) {
       var byScore = function (a, b) { return b[1][2] - a[1][2]; };
-      index[k].out.sort(byScore);
-      index[k].inn.sort(byScore);
+      artIndex[k].out.sort(byScore);
+      artIndex[k].inn.sort(byScore);
     });
-    ARTX[m] = { index: index, titles: titles, folded: titles.map(fold), weight: titles.map(function (x) { return artDegree[x] || 0; }) };
-  }
-  function useArt(m) {
-    var x = ARTX[m];
-    artMetric = m; artIndex = x.index; artTitles = x.titles; artFolded = x.folded; artWeight = x.weight;
   }
   function ensureArt() {
-    var m = METRIC;
-    if (ARTX[m]) { useArt(m); return Promise.resolve(); }
+    if (artIndex) return Promise.resolve();
     $("art-status").textContent = t("loading");
     var deg = degPromise = degPromise || fetchTracked("data/degree.json", "json").then(function (d) { artDegree = d; });
-    deg.catch(function () { degPromise = null; });
-    return Promise.all([loadAll(m), deg]).then(function () { if (!ARTX[m]) buildArtIndex(m); if (METRIC === m) useArt(m); $("art-status").textContent = ""; },
+    return Promise.all([loadAll(), deg]).then(function () { if (!artIndex) buildArtIndex(); $("art-status").textContent = ""; },
       function (err) { $("art-status").textContent = t("load_fail", err.message); throw err; });
   }
   function setupArtPicker() {
@@ -1584,7 +1456,7 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
     });
   }
   function artHash(title) {
-    return "#a=" + encodeURIComponent(title) + (artScope === "all" ? "&m=all" : "") + (METRIC !== "C" ? "&r=" + METRIC : "") +
+    return "#a=" + encodeURIComponent(title) + (artScope === "all" ? "&m=all" : "") +
       (artLink !== "all" ? "&l=" + artLink : "") + (artOp !== null ? "&c=" + artOp : "");
   }
   function showArticle(title, scroll, keepFilters) {
@@ -1608,7 +1480,7 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
         $("art-status").textContent = t("p_calc");
         setTimeout(function () {
           if (mine !== artToken) return;
-          artAll = B.neighbors(u, METRIC, META.metrics && META.metrics.S ? META.metrics.S.alpha : 0.5);
+          artAll = B.neighbors(u);
           $("art-status").textContent = "";
           done();
         }, 30);
@@ -1670,9 +1542,9 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
         el("span", { "class": "rank", text: artScope === "all" ? "" : t("art_rank", r[4]) }),
         el("span", { "class": "titles" }, [
           el("span", { "class": "opbadge", title: opLabel(op), text: String(op) }),
-          outgoing ? selfNode : otherNode, el("span", { "class": "arrow", text: "→" }), outgoing ? otherNode : selfNode, numsNode(r)
+          outgoing ? selfNode : otherNode, el("span", { "class": "arrow", text: "→" }), outgoing ? otherNode : selfNode
         ]),
-        el("span", { "class": "side" }, [statusChip(r[3]), scoreNode(r, METRIC)])
+        el("span", { "class": "side" }, [statusChip(r[3]), el("span", { "class": "score", title: t("score_title"), text: r[2].toFixed(3) })])
       ]));
     });
     wrap.appendChild(ol);
@@ -1730,7 +1602,6 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
   function rerenderAll() {
     buildGroups();
     buildFilters();
-    renderMetricUI();
     renderDetail(state.op);
     refresh();
     buildHubSelect();
@@ -1771,10 +1642,8 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
     window.scrollTo({ top: 0 });
   }
   function route(hash) {
-    var m = /^#op-(\d{1,2})((?:&[rfst]=[^&]*)*)$/.exec(hash);
+    var m = /^#op-(\d{1,2})((?:&[fst]=[^&]*)*)$/.exec(hash);
     if (m && META.operators[m[1]]) {
-      var rm = /&r=([A-Z])/.exec(m[2]);
-      METRIC = rm && METRICS.indexOf(rm[1]) >= 0 ? rm[1] : "C";
       $("op-select").value = m[1];
       selectOp(Number(m[1]), false, true);
       m[2].split("&").slice(1).forEach(function (kv) {
@@ -1789,7 +1658,7 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
       showTab("clusters", true);
       return;
     }
-    var am = /^#a=([^&]+)((?:&[mlcr]=[^&]*)*)$/.exec(hash);
+    var am = /^#a=([^&]+)((?:&[mlc]=[^&]*)*)$/.exec(hash);
     if (am) {
       var title = null, opts = {};
       try { title = decodeURIComponent(am[1]); } catch (e) { /* 壊れた URL は無視 */ }
@@ -1800,8 +1669,6 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
         if (scope !== artScope) { artScope = scope; artCurrent = null; }
         artLink = ["real", "virtual"].indexOf(opts.l) >= 0 ? opts.l : "all";
         artOp = /^\d{1,2}$/.test(opts.c || "") && META.operators[opts.c] ? Number(opts.c) : null;
-        var wantMetric = METRICS.indexOf(opts.r) >= 0 ? opts.r : "C";
-        if (wantMetric !== METRIC) setMetric(wantMetric);
         artExpanded = {};
         Array.prototype.forEach.call($("art-scope").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-scope") === artScope ? "true" : "false"); });
         Array.prototype.forEach.call($("art-link").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-link") === artLink ? "true" : "false"); });
@@ -1888,8 +1755,7 @@ footer { padding: 18px 0 40px; font-size: 12.5px; color: var(--muted); border-to
   window.P28 = { rankMatches: rankMatches, 
     META: META, t: t, num: num, lang: function () { return LANG; }, onLang: function (fn) { langListeners.push(fn); },
     OPS: OPS, BYTES: BYTES, groupOf: groupOf, fetchTracked: fetchTracked, gName: gName, opLabel: opLabel, statusChip: statusChip, el: el, wikiLink: wikiLink, fold: fold, articleNode: articleNode,
-    openCluster: function (op) { $("op-select").value = String(op); selectOp(op, true); },
-    load: load, METRICS: METRICS, f3: f3, signed: signed
+    openCluster: function (op) { $("op-select").value = String(op); selectOp(op, true); }
   };
   init();
 })();
