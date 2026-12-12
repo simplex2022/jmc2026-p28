@@ -9,21 +9,31 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <main>
-    <div class="lang-bar"><button class="lang" id="lang" type="button" lang="en">English</button></div>
-    <header>
+  <header class="top">
+    <div class="wrap">
+      <div class="top-bar"><span></span><button class="lang" id="lang" type="button" lang="en">English</button></div>
       <p class="event"><span data-l="ja">じんもんこん2026 ポスター P-28</span><span data-l="en" hidden>JinMonCom 2026 · Poster P-28</span></p>
-      <h1><span data-l="ja">Wikipedia編集者はどのように記事をリンクするのか：文書ベクトルの線形変換に基づく有向リンクのモデル化と学習</span><span data-l="en" hidden>How do Wikipedia editors link articles? Modeling and learning directed links based on linear transformations of document vectors</span></h1>
+      <h1><span data-l="ja">Wikipedia編集者はどのように記事をリンクするのか</span><span data-l="en" hidden>How do Wikipedia editors link articles?</span><span class="sub"><span data-l="ja">文書ベクトルの線形変換に基づく有向リンクのモデル化と学習</span><span data-l="en" hidden>Modeling and learning directed links based on linear transformations of document vectors</span></span></h1>
       <p class="authors"><span data-l="ja">橋本 進（国立情報学研究所）・岡田 進之介（関西大学）・須田 永遠（名古屋大学）・大向 一輝（東京大学）</span><span data-l="en" hidden>Susumu Hashimoto (National Institute of Informatics), Shinnosuke Okada (Kansai University), Towa Suda (Nagoya University), Ikki Ohmukai (The University of Tokyo)</span></p>
-    </header>
+    </div>
+  </header>
+  <main class="wrap">
     <nav aria-label="発表資料" class="actions">
-      <a class="action" href="./poster/"><span data-l="ja">ポスターを見る</span><span data-l="en" hidden>View the poster</span></a>
-      <a class="action" href="./explore/"><span data-l="ja">クラスタの結果を探索する</span><span data-l="en" hidden>Explore the clusters</span></a>
+      <a class="action primary" href="./explore/">
+        <span class="at"><span data-l="ja">詳しい実験結果を見る</span><span data-l="en" hidden>Explore the detailed results</span></span>
+        <span class="ad"><span data-l="ja">16 クラスタの解釈と例、各クラスタの上位 1,000 組と実際のリンクの有無、記事ごとの一覧、任意の 2 記事の評価値</span><span data-l="en" hidden>Interpretations and examples of the 16 clusters, each cluster's top 1,000 pairs with actual links, per-article lists, and scores for any two articles</span></span>
+      </a>
+      <a class="action" href="./poster/">
+        <span class="at"><span data-l="ja">ポスターを見る</span><span data-l="en" hidden>View the poster</span></span>
+        <span class="ad"><span data-l="ja">掲示したポスターの PDF（A0 縦、210 KB）</span><span data-l="en" hidden>PDF of the poster as presented (A0 portrait, in Japanese, 210 KB)</span></span>
+      </a>
     </nav>
-    <section class="panel later" aria-labelledby="later">
-      <h2 id="later"><span data-l="ja">その後の改良版</span><span data-l="en" hidden>Later revision</span></h2>
+    <p class="cite"><span data-l="ja">橋本 進・岡田 進之介・須田 永遠・大向 一輝：Wikipedia 編集者はどのように記事をリンクするのか：文書ベクトルの線形変換に基づく有向リンクのモデル化と学習，じんもんこん2026（人文科学とコンピュータシンポジウム）論文集（2026）．</span><span data-l="en" hidden>Hashimoto, S., Okada, S., Suda, T. and Ohmukai, I. (2026). How do Wikipedia editors link articles? Modeling and learning directed links based on linear transformations of document vectors [in Japanese]. Proceedings of the Computers and the Humanities Symposium (JinMonCom 2026).</span></p>
+    <p class="contact"><span data-l="ja">連絡先：</span><span data-l="en" hidden>Contact: </span><a href="mailto:hashimoto_s@nii.ac.jp">hashimoto_s@nii.ac.jp</a></p>
+    <section class="later" aria-labelledby="later">
+      <h2 id="later"><span data-l="ja">参考：発表後の改良版（2026 年 12 月公開）</span><span data-l="en" hidden>Reference: revised model after the presentation (published December 2026)</span></h2>
       <p><span data-l="ja">このモデルを改良した版の結果です。ポスターの結果とは別のものです。</span><span data-l="en" hidden>Results of a revised version of this model, separate from the poster results.</span></p>
-      <p><a href="./revised/"><span data-l="ja">改良版の結果を見る</span><span data-l="en" hidden>View the revised model</span></a></p>
+      <a class="action quiet" href="./revised/"><span class="at"><span data-l="ja">改良版の結果を見る</span><span data-l="en" hidden>View the revised model</span></span></a>
     </section>
     <p class="ack"><span data-l="ja">本研究は JSPS 科研費 JP24K17472，MEXT 科研費 AI for Science 萌芽的挑戦研究創出事業（SPReAD）JPMXP1726307005，および村田学術振興・教育財団第 42 回研究助成の助成を受けたものです．</span><span data-l="en" hidden>This work was supported by JSPS KAKENHI JP24K17472, MEXT KAKENHI AI for Science (SPReAD) JPMXP1726307005, and the 42nd research grant of the Murata Science and Education Foundation.</span></p>
   </main>
